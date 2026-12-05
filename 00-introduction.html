@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 00 — Introduction à la cybersécurité | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="00">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 00 · Fondamentaux</p>
+      <h1>Introduction à la cybersécurité</h1>
+      <p class="lead">
+        Avant les outils et les techniques, il faut un vocabulaire commun.
+        Ce module pose les concepts que tout le reste du parcours réutilise :
+        ce qu'on protège, contre qui, et dans quel cadre légal.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Fondamentaux</span>
+        <span class="chip">⏱ 35 min</span>
+        <span class="chip">Niveau débutant</span>
+        <span class="chip">Aucun prérequis</span>
+      </div>
+
+      <h2>1. Qu'est-ce que la cybersécurité ?</h2>
+      <p>
+        La cybersécurité est l'ensemble des moyens <strong>techniques, organisationnels et humains</strong>
+        mis en œuvre pour protéger les systèmes d'information contre les accès, modifications,
+        divulgations ou destructions non autorisés.
+      </p>
+      <p>
+        Trois mots reviennent sans cesse et il faut les distinguer dès maintenant :
+      </p>
+      <table>
+        <thead><tr><th>Terme</th><th>Définition</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Actif</strong></td><td>Ce que l'on protège (donnée, service, matériel, réputation).</td><td>Une base de données clients.</td></tr>
+          <tr><td><strong>Menace</strong></td><td>Ce qui peut nuire à l'actif.</td><td>Un groupe de rançongiciels.</td></tr>
+          <tr><td><strong>Vulnérabilité</strong></td><td>La faiblesse qui permet à la menace de passer.</td><td>Un serveur non patché.</td></tr>
+          <tr><td><strong>Risque</strong></td><td>La combinaison probabilité × impact.</td><td>Perte de 3 jours d'activité.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout note">
+        <span class="ico">💡</span>
+        <div>
+          <span class="title">La formule à retenir</span>
+          <p><strong>Risque ≈ Menace × Vulnérabilité × Impact.</strong> On ne supprime jamais totalement le risque : on le <em>réduit</em> à un niveau acceptable. C'est tout l'objet de la gestion des risques (module 06).</p>
+        </div>
+      </div>
+
+      <h2>2. La triade CIA (et ses extensions)</h2>
+      <p>Le modèle historique de la sécurité de l'information repose sur trois propriétés :</p>
+      <ul>
+        <li><strong>Confidentialité</strong> — seules les personnes autorisées accèdent à l'information. <em>Moyens :</em> chiffrement, contrôle d'accès, cloisonnement.</li>
+        <li><strong>Intégrité</strong> — l'information n'est pas modifiée de façon non détectée. <em>Moyens :</em> hachage, signatures, journaux d'audit, droits en écriture limités.</li>
+        <li><strong>Disponibilité</strong> — le service est accessible quand on en a besoin. <em>Moyens :</em> redondance, sauvegardes, protection contre le déni de service.</li>
+      </ul>
+      <p>On y ajoute souvent :</p>
+      <ul>
+        <li><strong>Authentification</strong> — prouver l'identité (qui es-tu ?).</li>
+        <li><strong>Traçabilité / auditabilité</strong> — savoir qui a fait quoi, quand.</li>
+        <li><strong>Non-répudiation</strong> — impossible de nier avoir effectué une action (signature électronique).</li>
+      </ul>
+      <div class="callout tip">
+        <span class="ico">🎯</span>
+        <div>
+          <span class="title">Exercice mental</span>
+          <p>Pour chaque incident, demande-toi quelle(s) propriété(s) de la triade est touchée. Un rançongiciel qui chiffre des fichiers touche surtout la <strong>disponibilité</strong> ; une fuite de base clients touche la <strong>confidentialité</strong> ; un employé qui modifie discrètement une facture touche l'<strong>intégrité</strong>.</p>
+        </div>
+      </div>
+
+      <h2>3. Les grandes familles de menaces</h2>
+      <table>
+        <thead><tr><th>Menace</th><th>Principe</th><th>Indice de reconnaissance</th></tr></thead>
+        <tbody>
+          <tr><td>Phishing / hameçonnage</td><td>Message trompeur qui pousse à cliquer ou saisir ses identifiants.</td><td>Urgence, expéditeur douteux, lien incohérent.</td></tr>
+          <tr><td>Rançongiciel (ransomware)</td><td>Chiffre les données et exige un paiement.</td><td>Fichiers renommés, note de rançon, partages inaccessibles.</td></tr>
+          <tr><td>Cheval de Troie / backdoor</td><td>Programme légitime en apparence qui ouvre un accès.</td><td>Trafic sortant anormal, persistance inconnue.</td></tr>
+          <tr><td>Déni de service (DDoS)</td><td>Sature une ressource pour rendre un service indisponible.</td><td>Pic de trafic, latence, erreurs 5xx.</td></tr>
+          <tr><td>Ingénierie sociale</td><td>Manipule l'humain pour contourner la technique.</td><td>Appel « support » pressant, demande hors procédure.</td></tr>
+          <tr><td>APT (menace persistante avancée)</td><td>Attaque ciblée, discrète, sur la durée, souvent étatique.</td><td>Mouvements latéraux lents, outils légitimes détournés.</td></tr>
+          <tr><td>Menace interne</td><td>Employé malveillant ou négligent.</td><td>Accès hors horaires, exports massifs.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Qui attaque ?</h3>
+      <ul>
+        <li><strong>Cybercriminels</strong> — motivés par l'argent (rançongiciels, fraude, revente de données).</li>
+        <li><strong>Groupes étatiques / APT</strong> — espionnage, sabotage, influence.</li>
+        <li><strong>Hacktivistes</strong> — idéologie, défiguration, fuites.</li>
+        <li><strong>Script kiddies</strong> — outils prêts à l'emploi, faible expertise, hasard des cibles.</li>
+        <li><strong>Internes</strong> — négligence (la majorité) ou malveillance.</li>
+      </ul>
+
+      <h2>4. Les métiers de la cybersécurité</h2>
+      <table>
+        <thead><tr><th>Famille</th><th>Rôles typiques</th><th>Ce qu'on y fait</th></tr></thead>
+        <tbody>
+          <tr><td>Défense / Blue Team</td><td>Analyste SOC, threat hunter, ingénieur détection</td><td>Surveiller, trier les alertes, écrire des règles, répondre aux incidents.</td></tr>
+          <tr><td>Offensif / Red Team</td><td>Pentester, red teamer, bug bounty hunter</td><td>Simuler des attaques autorisées et produire un rapport.</td></tr>
+          <tr><td>Ingénierie</td><td>Ingénieur sécurité réseau, cloud, applicatif</td><td>Concevoir et durcir les architectures.</td></tr>
+          <tr><td>Gouvernance / GRC</td><td>Consultant conformité, risk manager, DPO</td><td>Politiques, audits, RGPD, ISO 27001, NIS2.</td></tr>
+          <tr><td>Forensics / IR</td><td>Analyste forensic, responder</td><td>Investiguer après incident, préserver les preuves.</td></tr>
+          <tr><td>Recherche</td><td>Chercheur vulnérabilités, malware analyst</td><td>Découvrir, analyser, publier.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>5. Le cadre légal et éthique</h2>
+      <p>En France, les atteintes à un système de traitement automatisé de données sont punies par les articles <strong>323-1 à 323-8</strong> du Code pénal :</p>
+      <ul>
+        <li><strong>323-1</strong> — accès ou maintien frauduleux : jusqu'à 3 ans et 100 000 € (5 ans et 150 000 € si données supprimées/modifiées).</li>
+        <li><strong>323-2</strong> — entrave au fonctionnement : jusqu'à 5 ans et 150 000 €.</li>
+        <li><strong>323-3</strong> — introduction ou modification frauduleuse de données : jusqu'à 5 ans et 150 000 €.</li>
+      </ul>
+      <p>Le cadre réglementaire complète le pénal :</p>
+      <ul>
+        <li><strong>RGPD</strong> — protection des données personnelles, notification des violations sous 72 h.</li>
+        <li><strong>NIS2</strong> — cybersécurité des entités essentielles et importantes (transposition en cours en France).</li>
+        <li><strong>DORA</strong> — résilience opérationnelle du secteur financier.</li>
+        <li><strong>ISO/IEC 27001</strong> — norme de management de la sécurité de l'information.</li>
+      </ul>
+      <div class="callout danger">
+        <span class="ico">⚖️</span>
+        <div>
+          <span class="title">Autorisation écrite, toujours</span>
+          <p>Un pentest sans contrat est un délit, même « pour tester ». Le document clé s'appelle <em>autorisation de test</em> ou <em>scope / rules of engagement</em> : il précise les cibles, les dates, les techniques autorisées et les contacts d'urgence. Sans lui, tu ne lances rien.</p>
+        </div>
+      </div>
+
+      <h3>Les trois règles de l'éthique offensive</h3>
+      <ol>
+        <li><strong>Autorisation</strong> — périmètre explicite et signé.</li>
+        <li><strong>Minimalité</strong> — ne teste que ce qui est nécessaire, ne exfiltre pas de données réelles.</li>
+        <li><strong>Confidentialité</strong> — les vulnérabilités trouvées sont confidentielles jusqu'à correction.</li>
+      </ol>
+
+      <h2>6. Comment fonctionne une attaque (chaîne simplifiée)</h2>
+      <p>La plupart des intrusions suivent un enchaînement reconnaissable, souvent modélisé par le <strong>Cyber Kill Chain</strong> ou <strong>MITRE ATT&amp;CK</strong> :</p>
+      <ol>
+        <li><strong>Reconnaissance</strong> — collecte d'informations (OSINT, scan).</li>
+        <li><strong>Armement / livraison</strong> — préparation et envoi du vecteur (phishing, exploit).</li>
+        <li><strong>Exploitation</strong> — exécution du code, obtention d'un premier accès.</li>
+        <li><strong>Installation</strong> — persistance (service, tâche planifiée, clé SSH).</li>
+        <li><strong>Command &amp; Control (C2)</strong> — communication avec l'attaquant.</li>
+        <li><strong>Mouvement latéral / élévation</strong> — extension des privilèges.</li>
+        <li><strong>Action sur l'objectif</strong> — exfiltration, chiffrement, sabotage.</li>
+      </ol>
+      <p>Chaque étape est une occasion de détection : c'est exactement ce que fait une équipe défensive (module 07 et 09).</p>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 45 minutes</span>
+          <ol>
+            <li>Crée un compte sur <strong>TryHackMe</strong> et termine la room <em>« Intro to Cyber Security »</em> (gratuite).</li>
+            <li>Sur <strong>Cisco NetAcad</strong>, suis le module 1 de « Introduction to Cybersecurity ».</li>
+            <li>Prends une page de notes et remplis un tableau : actif / menace / vulnérabilité / impact pour <strong>ton propre ordinateur</strong>.</li>
+            <li>Lis la fiche ANSSI « <em>Guide d'hygiène informatique</em> » et note 5 mesures que tu n'appliques pas encore.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="La disponibilité garantit l'accès au service quand on en a besoin.">
+          <p class="quiz-q">1. Un rançongiciel chiffre les fichiers d'un hôpital. Quelle propriété est principalement atteinte ?</p>
+          <button class="quiz-opt" data-correct="false">Confidentialité</button>
+          <button class="quiz-opt" data-correct="true">Disponibilité</button>
+          <button class="quiz-opt" data-correct="false">Non-répudiation</button>
+          <button class="quiz-opt" data-correct="false">Traçabilité</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Une vulnérabilité est la faiblesse ; la menace est l'acteur ou l'événement qui l'exploite.">
+          <p class="quiz-q">2. Un serveur web dont le logiciel n'est pas mis à jour constitue…</p>
+          <button class="quiz-opt" data-correct="false">Une menace</button>
+          <button class="quiz-opt" data-correct="true">Une vulnérabilité</button>
+          <button class="quiz-opt" data-correct="false">Un impact</button>
+          <button class="quiz-opt" data-correct="false">Un actif</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Sans autorisation écrite, un test d'intrusion est un délit, quelle que soit l'intention.">
+          <p class="quiz-q">3. Tu découvres une faille sur le site de ton université. Que fais-tu ?</p>
+          <button class="quiz-opt" data-correct="false">Tu l'exploites pour prouver qu'elle existe</button>
+          <button class="quiz-opt" data-correct="false">Tu publies la faille sur les réseaux sociaux</button>
+          <button class="quiz-opt" data-correct="true">Tu la signales via le canal de divulgation responsable, sans exploiter</button>
+          <button class="quiz-opt" data-correct="false">Tu la partages avec des amis pour qu'ils testent</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="La formule du risque combine menace, vulnérabilité et impact.">
+          <p class="quiz-q">4. Le risque se modélise approximativement comme…</p>
+          <button class="quiz-opt" data-correct="false">Menace + Vulnérabilité</button>
+          <button class="quiz-opt" data-correct="true">Menace × Vulnérabilité × Impact</button>
+          <button class="quiz-opt" data-correct="false">Impact ÷ Menace</button>
+          <button class="quiz-opt" data-correct="false">Vulnérabilité − Impact</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Cybersécurité = protéger <strong>confidentialité, intégrité, disponibilité</strong>.</li>
+            <li>Risque = menace × vulnérabilité × impact ; on le réduit, on ne l'annule pas.</li>
+            <li>Pas d'autorisation écrite = pas de test.</li>
+            <li>Une attaque suit des étapes : chaque étape est une occasion de détection.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Tu as lu et compris ce module ? Marque-le comme terminé pour suivre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 00.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

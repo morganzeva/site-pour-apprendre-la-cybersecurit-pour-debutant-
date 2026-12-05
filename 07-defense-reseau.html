@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 07 — Défense réseau et architecture | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="07">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 07 · Défense</p>
+      <h1>Défense réseau et architecture</h1>
+      <p class="lead">
+        Protéger un réseau, ce n'est pas empiler des pare-feu : c'est concevoir
+        des zones, limiter les chemins possibles et détecter ce qui sort du cadre.
+        Ce module couvre segmentation, filtrage, détection et Zero Trust.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Défense</span>
+        <span class="chip">⏱ 50 min</span>
+        <span class="chip">Niveau intermédiaire</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Défense en profondeur</h2>
+      <p>L'idée : si une couche tombe, les suivantes ralentissent ou détectent l'attaquant.</p>
+      <table>
+        <thead><tr><th>Couche</th><th>Exemples de mesures</th></tr></thead>
+        <tbody>
+          <tr><td>Périmètre</td><td>Pare-feu, filtrage, anti-DDoS</td></tr>
+          <tr><td>Réseau</td><td>Segmentation, VLAN, DMZ</td></tr>
+          <tr><td>Hôte</td><td>Durcissement, EDR, mises à jour</td></tr>
+          <tr><td>Application</td><td>Validation, WAF, authentification</td></tr>
+          <tr><td>Données</td><td>Chiffrement, sauvegardes, contrôle d'accès</td></tr>
+          <tr><td>Humain</td><td>Sensibilisation, procédures, MFA</td></tr>
+          <tr><td>Détection</td><td>SIEM, IDS, supervision, chasse aux menaces</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Segmentation et DMZ</h2>
+      <p>On découpe le réseau en zones de confiance. L'objectif : un serveur web compromis ne doit pas pouvoir atteindre la base de données directement.</p>
+      <pre><code>Internet
+   │
+[ Pare-feu externe ]
+   │
+[ DMZ ]  ── serveurs web, reverse proxy, mail
+   │
+[ Pare-feu interne ]
+   │
+[ LAN ]  ── postes utilisateurs (VLAN par service)
+   │
+[ Zone serveurs / données ]  ── bases, annuaire
+   │
+[ Zone admin ]  ── bastion, supervision</code></pre>
+      <ul>
+        <li><strong>DMZ</strong> — zone tampon exposée, isolée du LAN.</li>
+        <li><strong>VLAN</strong> — séparation logique sur un même switch.</li>
+        <li><strong>Micro-segmentation</strong> — règles fines entre charges de travail (cloud).</li>
+        <li><strong>Bastion / jump host</strong> — point d'entrée unique pour l'administration, journalisé.</li>
+      </ul>
+      <div class="callout note">
+        <span class="ico">🧱</span>
+        <div>
+          <span class="title">Le principe</span>
+          <p>« <em>Deny by default</em> » : on bloque tout, puis on autorise explicitement le strict nécessaire. Un flux autorisé doit avoir une justification documentée (qui, vers quoi, quel port, pourquoi).</p>
+        </div>
+      </div>
+
+      <h2>3. Pare-feu : stateful, règles et NAT</h2>
+      <p>Un pare-feu <strong>stateful</strong> suit l'état des connexions : une réponse à une connexion sortante est autorisée automatiquement, sans règle inverse explicite.</p>
+      <pre><code># ufw (Debian/Ubuntu) — approche simple
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+sudo ufw status verbose</code></pre>
+      <pre><code># nftables — exemple de table de filtrage
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    tcp dport { 22, 443 } accept
+    icmp type echo-request limit rate 5/second accept
+  }
+  chain forward { type filter hook forward priority 0; policy drop; }
+  chain output  { type filter hook output  priority 0; policy accept; }
+}</code></pre>
+      <div class="callout warn">
+        <span class="ico">⚠️</span>
+        <div>
+          <span class="title">Pièges classiques</span>
+          <p>Règle « allow any any » oubliée en haut de liste, port d'administration exposé à Internet, NAT qui contourne le filtrage, IPv6 non filtré alors qu'IPv4 l'est.</p>
+        </div>
+      </div>
+
+      <h2>4. Détection : IDS, IPS et SIEM</h2>
+      <table>
+        <thead><tr><th>Outil</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><strong>IDS</strong></td><td>Détecte et alerte (passif, sur miroir de trafic).</td></tr>
+          <tr><td><strong>IPS</strong></td><td>Détecte et bloque en ligne.</td></tr>
+          <tr><td><strong>SIEM</strong></td><td>Centralise les journaux, corrèle, alerte (Splunk, Elastic, Wazuh, Sentinel).</td></tr>
+          <tr><td><strong>EDR/XDR</strong></td><td>Supervision des postes et serveurs, détection comportementale.</td></tr>
+          <tr><td><strong>NDR</strong></td><td>Analyse du trafic réseau, détection d'anomalies.</td></tr>
+        </tbody>
+      </table>
+      <h3>Signature vs anomalie</h3>
+      <ul>
+        <li><strong>Signature</strong> — correspond à un motif connu (rapide, précis, aveugle au nouveau).</li>
+        <li><strong>Anomalie / comportement</strong> — détecte ce qui dévie de la baseline (nouveau, mais bruyant).</li>
+      </ul>
+      <p>Exemple de règle Suricata (détection d'un User-Agent suspect) :</p>
+      <pre><code>alert http any any -> any any (msg:"Possible scanner - sqlmap UA"; \
+  flow:established,to_server; \
+  http.user_agent; content:"sqlmap"; nocase; \
+  classtype:web-application-attack; sid:1000001; rev:1;)</code></pre>
+      <p>Une alerte n'est pas une vérité : il faut la <strong>trier</strong> (triage), la contextualiser, puis décider. C'est le cœur du métier d'analyste SOC.</p>
+
+      <h2>5. VPN et accès distants</h2>
+      <ul>
+        <li><strong>VPN site-à-site</strong> — relie deux réseaux (IPsec).</li>
+        <li><strong>VPN d'accès distant</strong> — l'utilisateur se connecte au réseau d'entreprise (WireGuard, OpenVPN, IPsec/IKEv2).</li>
+        <li><strong>ZTNA</strong> — accès applicatif granulaire, sans exposer tout le réseau.</li>
+      </ul>
+      <pre><code># WireGuard : configuration minimale côté client
+[Interface]
+PrivateKey = &lt;clé privée&gt;
+Address = 10.8.0.2/24
+DNS = 10.8.0.1
+
+[Peer]
+PublicKey = &lt;clé publique du serveur&gt;
+Endpoint = vpn.exemple.fr:51820
+AllowedIPs = 10.8.0.0/24</code></pre>
+      <p>Un VPN déplace le périmètre, il ne remplace pas l'authentification : MFA et moindre privilège restent indispensables.</p>
+
+      <h2>6. Zero Trust</h2>
+      <p>Le modèle « château fort » suppose que l'intérieur est sûr. Zero Trust renverse l'hypothèse :</p>
+      <ul>
+        <li><strong>Vérifier explicitement</strong> chaque accès (identité, appareil, contexte).</li>
+        <li><strong>Moindre privilège</strong> et accès juste-à-temps.</li>
+        <li><strong>Supposer la compromission</strong> : segmenter, journaliser, limiter les mouvements latéraux.</li>
+      </ul>
+      <p>Concrètement : MFA partout, accès applicatif plutôt que réseau, politiques par identité, journalisation centralisée, revue régulière des droits.</p>
+
+      <h2>7. Supervision et métriques</h2>
+      <ul>
+        <li><strong>NetFlow / IPFIX</strong> — qui parle à qui, combien, quand (sans contenu).</li>
+        <li><strong>DNS logging</strong> — détection de tunneling et de domaines malveillants.</li>
+        <li><strong>Alertes</strong> — seuils, pics, échecs d'authentification, nouveaux services exposés.</li>
+        <li><strong>Cartographie</strong> — maintenir à jour l'inventaire et les flux autorisés.</li>
+      </ul>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 2 heures</span>
+          <ol>
+            <li>Sur une VM, configure <code>ufw</code> en <em>deny incoming</em>, autorise seulement SSH et HTTP, vérifie avec <code>nmap</code> depuis une autre VM.</li>
+            <li>Installe <strong>Suricata</strong> en mode IDS sur une interface de lab et déclenche une alerte avec <code>curl</code> (User-Agent sqlmap).</li>
+            <li>Analyse un pcap avec des alertes Suricata et rédige un mini-rapport de triage.</li>
+            <li>Sur TryHackMe, room <em>« Intro to LAN »</em> et <em>« Wireshark 101 »</em>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="La DMZ isole les services exposés du réseau interne : une compromission ne donne pas accès au LAN.">
+          <p class="quiz-q">1. À quoi sert une DMZ ?</p>
+          <button class="quiz-opt" data-correct="false">À accélérer le réseau</button>
+          <button class="quiz-opt" data-correct="true">À isoler les services exposés du réseau interne</button>
+          <button class="quiz-opt" data-correct="false">À chiffrer les disques</button>
+          <button class="quiz-opt" data-correct="false">À remplacer le VPN</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Un IPS bloque en ligne ; un IDS se contente d'alerter.">
+          <p class="quiz-q">2. Quelle est la différence entre IDS et IPS ?</p>
+          <button class="quiz-opt" data-correct="false">Aucune</button>
+          <button class="quiz-opt" data-correct="true">L'IPS bloque, l'IDS alerte</button>
+          <button class="quiz-opt" data-correct="false">L'IDS bloque, l'IPS alerte</button>
+          <button class="quiz-opt" data-correct="false">L'IDS chiffre le trafic</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Deny by default : tout est bloqué sauf ce qui est explicitement autorisé.">
+          <p class="quiz-q">3. Que signifie « deny by default » ?</p>
+          <button class="quiz-opt" data-correct="false">Tout est autorisé sauf le port 22</button>
+          <button class="quiz-opt" data-correct="true">Tout est bloqué sauf ce qui est explicitement autorisé</button>
+          <button class="quiz-opt" data-correct="false">Le pare-feu est désactivé</button>
+          <button class="quiz-opt" data-correct="false">On bloque uniquement le trafic entrant HTTP</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Zero Trust vérifie chaque accès et suppose la compromission : pas de confiance implicite liée au réseau interne.">
+          <p class="quiz-q">4. Le principe central de Zero Trust est…</p>
+          <button class="quiz-opt" data-correct="false">Faire confiance au réseau interne</button>
+          <button class="quiz-opt" data-correct="true">Ne jamais faire confiance implicitement, vérifier chaque accès</button>
+          <button class="quiz-opt" data-correct="false">Supprimer les pare-feu</button>
+          <button class="quiz-opt" data-correct="false">Tout autoriser en interne</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Segmenter limite les mouvements latéraux ; la DMZ isole l'exposé.</li>
+            <li>Filtrer en liste blanche, journaliser, superviser.</li>
+            <li>IDS alerte, IPS bloque, SIEM corrèle — le triage reste humain.</li>
+            <li>Zero Trust : vérifier explicitement, moindre privilège, supposer la compromission.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 07.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

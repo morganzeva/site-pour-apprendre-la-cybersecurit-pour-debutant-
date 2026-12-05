@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberCours — Cybersécurité de débutant à intermédiaire</title>
+<meta name="description" content="Cours de cybersécurité en français : fondamentaux, réseaux, Linux, crypto, web, défense, pentest et labs pratiques.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="./" data-module="home">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress">
+    <span id="top-progress-label">0%</span>
+    <div class="track"><div class="fill" id="top-progress-fill"></div></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div id="sidebar-nav"></div>
+  </aside>
+
+  <main class="content">
+    <div class="prose">
+
+      <section class="hero">
+        <p class="eyebrow">Parcours complet · Français · Labs inclus</p>
+        <h1>Apprendre la cybersécurité,<br>des bases au niveau intermédiaire.</h1>
+        <p>
+          13 modules progressifs, pensés pour des étudiants en informatique.
+          De la triade CIA aux injections SQL, de la ligne de commande Linux
+          à la réponse à incident — avec des exercices sur des plateformes légales.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="modules/00-introduction.html">Commencer le cours →</a>
+          <a class="btn ghost" href="labs.html">Voir les labs</a>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><b>13</b><span>modules structurés</span></div>
+          <div class="stat"><b>~11 h</b><span>de lecture guidée</span></div>
+          <div class="stat"><b>40+</b><span>exercices et labs</span></div>
+          <div class="stat"><b>100 %</b><span>plateformes légales</span></div>
+        </div>
+      </section>
+
+      <div class="searchbar">
+        <span aria-hidden="true">🔎</span>
+        <input id="search" type="search" placeholder="Rechercher un module (réseau, XSS, Linux, cloud…)">
+        <kbd>/</kbd>
+      </div>
+
+      <div class="section-head">
+        <h2>Ta progression</h2>
+        <span class="small muted" id="home-progress-label">0 / 13 modules</span>
+      </div>
+      <div class="top-progress" style="display:block">
+        <div class="track" style="width:100%;height:10px">
+          <div class="fill" id="home-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Le programme</h2>
+        <span class="small muted">Clique sur un module pour l'ouvrir</span>
+      </div>
+      <div class="cards" id="module-grid"></div>
+
+      <h2>Comment utiliser ce cours</h2>
+      <ol>
+        <li><strong>Lis les modules dans l'ordre.</strong> Chaque module suppose acquis le précédent. Le module 00 pose le vocabulaire, le 02 les réseaux, le 03 Linux — indispensables pour la suite.</li>
+        <li><strong>Fais les labs.</strong> La cybersécurité s'apprend en pratiquant. Chaque module contient un encadré <em>Lab</em> avec des exercices sur des plateformes légales (TryHackMe, PortSwigger, OverTheWire…).</li>
+        <li><strong>Réponds aux quiz.</strong> Ils sont là pour vérifier ta compréhension, pas pour te noter.</li>
+        <li><strong>Marque chaque module terminé.</strong> La progression est sauvegardée dans ton navigateur (localStorage), sans compte.</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="ico">⚖️</span>
+        <div>
+          <span class="title">Règle d'or, non négociable</span>
+          <p>N'attaque jamais un système sans <strong>autorisation écrite</strong> de son propriétaire. Tous les exercices de ce cours se font sur des machines que tu possèdes ou sur des plateformes d'entraînement dédiées. Le piratage non autorisé est un délit (art. 323-1 et suivants du Code pénal français).</p>
+        </div>
+      </div>
+
+      <h2>Prérequis</h2>
+      <ul>
+        <li>Savoir utiliser un ordinateur et un terminal (même débutant).</li>
+        <li>Un ordinateur avec au moins 8 Go de RAM pour les labs en machine virtuelle.</li>
+        <li>De la curiosité et de la rigueur : noter, tester, documenter.</li>
+        <li>Aucune connaissance avancée en programmation n'est exigée, mais savoir lire du Python ou du JavaScript aide beaucoup à partir du module 05.</li>
+      </ul>
+
+      <footer class="site-footer">
+        <span>CyberCours — support pédagogique. Contenu défensif et éthique.</span>
+        <span>Dernière mise à jour : décembre 2026</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 09 — Forensics et réponse à incident | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="09">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 09 · Défense</p>
+      <h1>Forensics et réponse à incident</h1>
+      <p class="lead">
+        Quand l'incident arrive, la question n'est plus « comment empêcher ? »
+        mais « que s'est-il passé, et comment limiter les dégâts ? ». Ce module
+        couvre le cycle de réponse et les artefacts qui racontent l'histoire.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Défense</span>
+        <span class="chip">⏱ 55 min</span>
+        <span class="chip">Niveau intermédiaire</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Le cycle de réponse à incident</h2>
+      <p>Le modèle de référence (NIST SP 800-61) en quatre grandes phases :</p>
+      <ol>
+        <li><strong>Préparation</strong> — procédures, contacts, outils, journaux centralisés, sauvegardes.</li>
+        <li><strong>Détection et analyse</strong> — alerte, triage, qualification, périmètre.</li>
+        <li><strong>Confinement, éradication, restauration</strong> — isoler, nettoyer, remettre en service.</li>
+        <li><strong>Activité post-incident</strong> — retour d'expérience, correctifs, mise à jour des détections.</li>
+      </ol>
+      <div class="callout warn">
+        <span class="ico">⏱️</span>
+        <div>
+          <span class="title">Confinement : attention au réflexe</span>
+          <p>Éteindre brutalement une machine détruit la mémoire vive (preuves, malware en cours d'exécution, clés). Le bon réflexe : <strong>isoler le réseau</strong> (débrancher / VLAN de quarantaine) en laissant la machine allumée, puis capturer la mémoire si nécessaire.</p>
+        </div>
+      </div>
+
+      <h2>2. Ordre de volatilité</h2>
+      <p>On collecte d'abord ce qui disparaît le plus vite :</p>
+      <ol>
+        <li>Mémoire vive, cache, connexions réseau actives.</li>
+        <li>Processus en cours, handles, fichiers temporaires.</li>
+        <li>Journaux volatils, tables ARP/routing.</li>
+        <li>Disque (fichiers, registre, journaux persistants).</li>
+        <li>Sauvegardes, archives, journaux distants.</li>
+      </ol>
+
+      <h2>3. Intégrité et chaîne de possession</h2>
+      <p>Une preuve doit être <strong>défendable</strong> :</p>
+      <ul>
+        <li><strong>Write blocker</strong> — empêche toute écriture sur le disque original.</li>
+        <li><strong>Image forensique</strong> — copie bit à bit, avec hash avant/après.</li>
+        <li><strong>Chaîne de possession</strong> — qui a manipulé quoi, quand, où, et pourquoi.</li>
+        <li><strong>Hash</strong> — SHA-256 de l'image, consigné et vérifié.</li>
+      </ul>
+      <pre><code># Image d'un disque (Linux)
+sudo dcfldd if=/dev/sdb of=/cases/disk01.dd hash=sha256 hashlog=/cases/disk01.sha256
+
+# Vérification
+sha256sum /cases/disk01.dd
+
+# Montage en lecture seule
+sudo mount -o ro,loop /cases/disk01.dd /mnt/evidence</code></pre>
+      <div class="callout note">
+        <span class="ico">🔒</span>
+        <div>
+          <span class="title">Règle absolue</span>
+          <p>On ne travaille jamais sur l'original. On analyse l'image, on conserve l'original scellé. Toute manipulation non tracée peut rendre la preuve inutilisable.</p>
+        </div>
+      </div>
+
+      <h2>4. Artefacts Windows</h2>
+      <table>
+        <thead><tr><th>Artefact</th><th>Ce qu'il révèle</th></tr></thead>
+        <tbody>
+          <tr><td>Event Log Security</td><td>4624 (connexion), 4625 (échec), 4688 (processus), 4720 (création de compte).</td></tr>
+          <tr><td>Sysmon</td><td>Processus, réseau, fichiers, registre — si déployé.</td></tr>
+          <tr><td>Prefetch</td><td>Programmes exécutés et fréquence.</td></tr>
+          <tr><td>Amcache / Shimcache</td><td>Exécutables présents ou lancés.</td></tr>
+          <tr><td>Registre (Run, RunOnce)</td><td>Persistance au démarrage.</td></tr>
+          <tr><td>MFT / USN Journal</td><td>Fichiers créés, modifiés, supprimés.</td></tr>
+          <tr><td>RDP / VPN logs</td><td>Accès distants.</td></tr>
+        </tbody>
+      </table>
+      <p>PowerShell est un vecteur fréquent : surveiller le <strong>Script Block Logging</strong> (event 4104) et les commandes encodées (<code>-EncodedCommand</code>).</p>
+
+      <h2>5. Artefacts Linux</h2>
+      <table>
+        <thead><tr><th>Chemin</th><th>Contenu</th></tr></thead>
+        <tbody>
+          <tr><td><code>/var/log/auth.log</code></td><td>SSH, sudo, échecs d'authentification.</td></tr>
+          <tr><td><code>/var/log/syslog</code></td><td>Événements système.</td></tr>
+          <tr><td><code>~/.bash_history</code></td><td>Commandes (souvent incomplet ou effacé).</td></tr>
+          <tr><td><code>/etc/cron*</code>, <code>systemctl list-timers</code></td><td>Persistance planifiée.</td></tr>
+          <tr><td><code>/etc/passwd</code>, <code>/etc/shadow</code></td><td>Comptes créés ou modifiés.</td></tr>
+          <tr><td><code>~/.ssh/authorized_keys</code></td><td>Clés ajoutées pour la persistance.</td></tr>
+          <tr><td><code>/tmp</code>, <code>/dev/shm</code></td><td>Binaires déposés, souvent effacés.</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Détection rapide d'anomalies
+grep -i "accepted\|failed" /var/log/auth.log | tail -50
+find / -newermt "2026-12-01" -type f 2>/dev/null | head -50
+systemctl list-units --type=service --state=running</code></pre>
+
+      <h2>6. Analyse mémoire avec Volatility</h2>
+      <pre><code>vol -f memory.raw windows.info
+vol -f memory.raw windows.pslist
+vol -f memory.raw windows.netscan
+vol -f memory.raw windows.cmdline
+vol -f memory.raw windows.malfind</code></pre>
+      <p>La mémoire révèle ce que le disque ne montre pas : processus cachés, injections, connexions C2 actives, clés en clair.</p>
+
+      <h2>7. Timeline et IOC</h2>
+      <p>L'analyse consiste à reconstruire une <strong>chronologie</strong> : premier accès, exécution, persistance, mouvement, exfiltration.</p>
+      <ul>
+        <li><strong>IOC</strong> (indicateur de compromission) — hash, IP, domaine, mutex, clé de registre, nom de fichier.</li>
+        <li><strong>IOA</strong> (indicateur d'attaque) — comportement : PowerShell encodé, création de service, connexion sortante inhabituelle.</li>
+        <li><strong>YARA</strong> — règles de détection de motifs dans des fichiers ou en mémoire.</li>
+      </ul>
+      <pre><code>rule Suspicious_PowerShell_Encoded
+{
+  meta:
+    description = "Commande PowerShell encodée en base64"
+    author = "cours"
+  strings:
+    $a = "-EncodedCommand" nocase
+    $b = "-nop" nocase
+  condition:
+    any of them
+}</code></pre>
+      <p>Les IOC vieillissent vite (l'attaquant change d'IP) ; les IOA et les TTP (MITRE ATT&amp;CK) sont plus durables.</p>
+
+      <h2>8. Communication de crise</h2>
+      <ul>
+        <li>Un <strong>référent</strong> unique parle au nom de l'équipe.</li>
+        <li>Faits vérifiés uniquement, pas de spéculation.</li>
+        <li>Respect des obligations légales : RGPD (notification sous 72 h si données personnelles), autorités sectorielles.</li>
+        <li>Conserver une chronologie des décisions.</li>
+      </ul>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 3 heures</span>
+          <ol>
+            <li>Sur <strong>CyberDefenders</strong>, fais un challenge « endpoint forensics » (gratuit) et construis une timeline.</li>
+            <li>Analyse une image mémoire fournie avec <strong>Volatility 3</strong> : liste des processus, connexions, lignes de commande.</li>
+            <li>Sur <strong>LetsDefend</strong>, traite 3 alertes SOC dans le simulateur.</li>
+            <li>Écris un rapport d'incident d'une page : chronologie, IOC, impact, actions.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="La mémoire est la preuve la plus volatile : elle disparaît à l'extinction.">
+          <p class="quiz-q">1. Que collecte-t-on en premier ?</p>
+          <button class="quiz-opt" data-correct="false">Le disque dur</button>
+          <button class="quiz-opt" data-correct="true">La mémoire vive</button>
+          <button class="quiz-opt" data-correct="false">Les sauvegardes</button>
+          <button class="quiz-opt" data-correct="false">Les archives</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Éteindre détruit la mémoire ; il faut isoler le réseau en laissant la machine allumée.">
+          <p class="quiz-q">2. Face à une machine compromise, le bon premier réflexe est…</p>
+          <button class="quiz-opt" data-correct="false">L'éteindre immédiatement</button>
+          <button class="quiz-opt" data-correct="true">L'isoler du réseau sans l'éteindre</button>
+          <button class="quiz-opt" data-correct="false">La formater</button>
+          <button class="quiz-opt" data-correct="false">La redémarrer</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le hash garantit l'intégrité de l'image : toute modification change l'empreinte.">
+          <p class="quiz-q">3. À quoi sert le hash d'une image forensique ?</p>
+          <button class="quiz-opt" data-correct="false">À la compresser</button>
+          <button class="quiz-opt" data-correct="true">À prouver qu'elle n'a pas été modifiée</button>
+          <button class="quiz-opt" data-correct="false">À la chiffrer</button>
+          <button class="quiz-opt" data-correct="false">À l'indexer</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="L'event 4625 correspond à un échec d'authentification Windows.">
+          <p class="quiz-q">4. Dans les journaux Windows, l'event 4625 indique…</p>
+          <button class="quiz-opt" data-correct="false">Une connexion réussie</button>
+          <button class="quiz-opt" data-correct="true">Un échec de connexion</button>
+          <button class="quiz-opt" data-correct="false">Un arrêt système</button>
+          <button class="quiz-opt" data-correct="false">Une création de compte</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Isoler avant d'éteindre ; respecter l'ordre de volatilité.</li>
+            <li>Original scellé, image hashée, chaîne de possession tracée.</li>
+            <li>Windows : 4624/4625/4688 + Prefetch + registre. Linux : auth.log + cron + clés SSH.</li>
+            <li>Reconstruire une timeline et documenter les décisions.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 09.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

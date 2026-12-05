@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 06 — Vulnérabilités et gestion des risques | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="06">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 06 · Défense</p>
+      <h1>Vulnérabilités et gestion des risques</h1>
+      <p class="lead">
+        Un scanner remonte des centaines de lignes. Tout n'est pas urgent.
+        Ce module t'apprend à lire une CVE, interpréter un score CVSS,
+        et prioriser les correctifs avec méthode.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Défense</span>
+        <span class="chip">⏱ 45 min</span>
+        <span class="chip">Niveau intermédiaire</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Le vocabulaire</h2>
+      <table>
+        <thead><tr><th>Terme</th><th>Définition</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td><strong>CVE</strong></td><td>Identifiant public d'une vulnérabilité précise.</td><td>CVE-2021-44228 (Log4Shell)</td></tr>
+          <tr><td><strong>CWE</strong></td><td>Classe de faiblesse (le type de bug).</td><td>CWE-79 : XSS</td></tr>
+          <tr><td><strong>CVSS</strong></td><td>Score de gravité normalisé (0–10).</td><td>10.0 critique</td></tr>
+          <tr><td><strong>EPSS</strong></td><td>Probabilité d'exploitation dans les 30 jours (0–100 %).</td><td>0.97 = très probable</td></tr>
+          <tr><td><strong>KEV</strong></td><td>Catalogue des vulnérabilités réellement exploitées (CISA).</td><td>Présence = priorité haute</td></tr>
+          <tr><td><strong>0-day</strong></td><td>Vulnérabilité exploitée avant l'existence d'un correctif.</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="callout note">
+        <span class="ico">🔎</span>
+        <div>
+          <span class="title">Où chercher</span>
+          <p><strong>NVD</strong> (nvd.nist.gov), <strong>CVE.org</strong>, <strong>CISA KEV</strong>, <strong>EPSS</strong> (first.org/epss), et les avis de l'éditeur. En France, le <strong>CERT-FR</strong> publie des alertes et bulletins.</p>
+        </div>
+      </div>
+
+      <h2>2. Lire un score CVSS v3.1</h2>
+      <p>Le score de base combine plusieurs métriques :</p>
+      <table>
+        <thead><tr><th>Métrique</th><th>Valeurs</th><th>Question</th></tr></thead>
+        <tbody>
+          <tr><td>Attack Vector (AV)</td><td>Network, Adjacent, Local, Physical</td><td>D'où faut-il attaquer ?</td></tr>
+          <tr><td>Attack Complexity (AC)</td><td>Low, High</td><td>Conditions particulières requises ?</td></tr>
+          <tr><td>Privileges Required (PR)</td><td>None, Low, High</td><td>Faut-il un compte ?</td></tr>
+          <tr><td>User Interaction (UI)</td><td>None, Required</td><td>La victime doit-elle cliquer ?</td></tr>
+          <tr><td>Scope (S)</td><td>Unchanged, Changed</td><td>Impact au-delà du composant ?</td></tr>
+          <tr><td>Confidentiality (C)</td><td>None, Low, High</td><td>Fuite de données ?</td></tr>
+          <tr><td>Integrity (I)</td><td>None, Low, High</td><td>Modification possible ?</td></tr>
+          <tr><td>Availability (A)</td><td>None, Low, High</td><td>Service interrompu ?</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Score</th><th>Sévérité</th><th>Réaction typique</th></tr></thead>
+        <tbody>
+          <tr><td>9.0 – 10.0</td><td class="badge danger">Critique</td><td>Correction immédiate / contournement.</td></tr>
+          <tr><td>7.0 – 8.9</td><td class="badge warn">Élevée</td><td>Correction sous quelques jours.</td></tr>
+          <tr><td>4.0 – 6.9</td><td class="badge info">Moyenne</td><td>Planifier.</td></tr>
+          <tr><td>0.1 – 3.9</td><td>Faible</td><td>Surveiller.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn">
+        <span class="ico">📉</span>
+        <div>
+          <span class="title">CVSS n'est pas une priorité</span>
+          <p>Un CVSS 9.8 sur un service non exposé peut être moins urgent qu'un CVSS 7.5 activement exploité sur ton serveur public. Le score décrit la <em>gravité technique</em>, pas le risque pour <em>ton</em> système.</p>
+        </div>
+      </div>
+
+      <h2>3. Prioriser : la formule pratique</h2>
+      <p>Une priorisation raisonnable combine plusieurs signaux :</p>
+      <ol>
+        <li><strong>Exposition</strong> — le service est-il joignable depuis Internet ?</li>
+        <li><strong>Exploitation active</strong> — présent dans le KEV ? EPSS élevé ?</li>
+        <li><strong>Gravité</strong> — CVSS de base.</li>
+        <li><strong>Criticité de l'actif</strong> — données, revenus, réglementation.</li>
+        <li><strong>Atténuations existantes</strong> — WAF, segmentation, MFA.</li>
+      </ol>
+      <pre><code>Priorité ≈ (CVSS × Exposition × Criticité) + Bonus KEV
+→ corriger d'abord ce qui est exposé, exploité et critique.</code></pre>
+
+      <h2>4. Le cycle de gestion des vulnérabilités</h2>
+      <ol>
+        <li><strong>Inventaire</strong> — on ne protège pas ce qu'on ne connaît pas (actifs, versions, propriétaires).</li>
+        <li><strong>Scan</strong> — authentifié (idéal) et non authentifié, régulier.</li>
+        <li><strong>Triage</strong> — faux positifs, doublons, contexte.</li>
+        <li><strong>Priorisation</strong> — selon les critères ci-dessus.</li>
+        <li><strong>Remédiation</strong> — patch, configuration, contournement compensatoire.</li>
+        <li><strong>Vérification</strong> — re-scan, preuve de correction.</li>
+        <li><strong>Reporting</strong> — métriques, tendance, SLA.</li>
+      </ol>
+      <h3>Outils</h3>
+      <table>
+        <thead><tr><th>Usage</th><th>Outils</th></tr></thead>
+        <tbody>
+          <tr><td>Scan réseau / serveurs</td><td>Nessus, OpenVAS/Greenbone, Qualys</td></tr>
+          <tr><td>Images conteneurs</td><td>Trivy, Grype, Clair</td></tr>
+          <tr><td>Dépendances applicatives</td><td>Dependabot, Renovate, OWASP Dependency-Check, Snyk</td></tr>
+          <tr><td>Code (SAST)</td><td>Semgrep, SonarQube, CodeQL</td></tr>
+          <tr><td>Secrets dans Git</td><td>gitleaks, trufflehog</td></tr>
+        </tbody>
+      </table>
+
+      <h2>5. Modéliser la menace (STRIDE)</h2>
+      <p>Avant même de coder, on identifie les menaces par catégorie :</p>
+      <table>
+        <thead><tr><th>Lettre</th><th>Menace</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td>S</td><td>Spoofing</td><td>Usurpation d'identité.</td></tr>
+          <tr><td>T</td><td>Tampering</td><td>Modification de données.</td></tr>
+          <tr><td>R</td><td>Repudiation</td><td>Nier une action faute de logs.</td></tr>
+          <tr><td>I</td><td>Information disclosure</td><td>Fuite d'informations.</td></tr>
+          <tr><td>D</td><td>Denial of service</td><td>Indisponibilité.</td></tr>
+          <tr><td>E</td><td>Elevation of privilege</td><td>Accès non autorisé à plus de droits.</td></tr>
+        </tbody>
+      </table>
+      <p>Méthode simple : dessine le flux de données (utilisateur → API → base), puis pour chaque flèche demande « que peut faire un attaquant ici ? ».</p>
+
+      <h2>6. Accepter, transférer, réduire, éviter</h2>
+      <p>Tout risque ne se corrige pas immédiatement. Quatre options :</p>
+      <ul>
+        <li><strong>Réduire</strong> — appliquer un correctif ou une mesure compensatoire.</li>
+        <li><strong>Transférer</strong> — assurance cyber, externalisation.</li>
+        <li><strong>Éviter</strong> — supprimer le service ou la fonctionnalité.</li>
+        <li><strong>Accepter</strong> — décision documentée, avec échéance de réévaluation.</li>
+      </ul>
+      <div class="callout note">
+        <span class="ico">📝</span>
+        <div>
+          <span class="title">Documenter l'acceptation</span>
+          <p>« On verra plus tard » n'est pas une décision. Une acceptation de risque précise : la vulnérabilité, l'actif, l'impact, le justificatif, le responsable et la date de réexamen.</p>
+        </div>
+      </div>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 1 h 30</span>
+          <ol>
+            <li>Choisis une CVE récente sur <strong>NVD</strong>, lis sa fiche et calcule son score avec le <em>CVSS calculator</em> officiel.</li>
+            <li>Vérifie si elle est dans le <strong>KEV</strong> et consulte son <strong>EPSS</strong>.</li>
+            <li>Scanne une VM <strong>Metasploitable</strong> avec <strong>OpenVAS</strong> (Greenbone) et trie les résultats par exposition réelle.</li>
+            <li>Lance <code>trivy image vulnerables/web-dvwa</code> et identifie les 3 CVE les plus critiques.</li>
+            <li>Rédige une note d'une page : 5 vulnérabilités, priorité, justification, action.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="CVSS mesure la gravité technique ; la priorité dépend aussi de l'exposition et de l'exploitation réelle.">
+          <p class="quiz-q">1. Un CVSS 9.8 signifie toujours qu'il faut corriger en premier ?</p>
+          <button class="quiz-opt" data-correct="false">Oui, le score fait foi</button>
+          <button class="quiz-opt" data-correct="true">Non, il faut considérer l'exposition et l'exploitation réelle</button>
+          <button class="quiz-opt" data-correct="false">Non, CVSS ne sert à rien</button>
+          <button class="quiz-opt" data-correct="false">Oui, mais seulement le week-end</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le KEV liste les vulnérabilités connues comme exploitées dans la nature.">
+          <p class="quiz-q">2. Que contient le catalogue KEV de la CISA ?</p>
+          <button class="quiz-opt" data-correct="false">Toutes les CVE existantes</button>
+          <button class="quiz-opt" data-correct="true">Les vulnérabilités activement exploitées</button>
+          <button class="quiz-opt" data-correct="false">Les correctifs Microsoft uniquement</button>
+          <button class="quiz-opt" data-correct="false">Les logiciels libres</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="EPSS estime la probabilité d'exploitation à court terme, de 0 à 100 %.">
+          <p class="quiz-q">3. Que mesure l'EPSS ?</p>
+          <button class="quiz-opt" data-correct="false">La gravité technique</button>
+          <button class="quiz-opt" data-correct="true">La probabilité d'exploitation dans les 30 jours</button>
+          <button class="quiz-opt" data-correct="false">Le nombre de lignes de code vulnérables</button>
+          <button class="quiz-opt" data-correct="false">Le prix du correctif</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="STRIDE : Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.">
+          <p class="quiz-q">4. Dans STRIDE, que signifie le « E » ?</p>
+          <button class="quiz-opt" data-correct="false">Encryption</button>
+          <button class="quiz-opt" data-correct="true">Elevation of privilege</button>
+          <button class="quiz-opt" data-correct="false">Enumeration</button>
+          <button class="quiz-opt" data-correct="false">Exfiltration</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>CVE identifie, CWE classe, CVSS note, EPSS prédit, KEV confirme l'exploitation.</li>
+            <li>La priorité = exposition + exploitation réelle + criticité de l'actif.</li>
+            <li>Un cycle complet : inventaire → scan → triage → correction → vérification.</li>
+            <li>Une acceptation de risque se documente et se date.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 06.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

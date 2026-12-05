@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 12 — Ressources, certifications et carrière | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="12">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 12 · Pratique</p>
+      <h1>Ressources, certifications et carrière</h1>
+      <p class="lead">
+        Dernier module : où continuer à apprendre, quelles certifications ont du sens,
+        comment rester à jour et construire un profil crédible.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Pratique</span>
+        <span class="chip">⏱ 30 min</span>
+        <span class="chip">Tous niveaux</span>
+        <span class="chip">Plan 90 jours</span>
+      </div>
+
+      <h2>1. Certifications : lesquelles, quand ?</h2>
+      <table>
+        <thead><tr><th>Certification</th><th>Niveau</th><th>Pour qui</th></tr></thead>
+        <tbody>
+          <tr><td>CompTIA Security+</td><td>Débutant</td><td>Premier socle généraliste, reconnu en entreprise.</td></tr>
+          <tr><td>eJPT (INE)</td><td>Débutant+</td><td>Premier pas offensif, pratique et abordable.</td></tr>
+          <tr><td>CC (ISC)²</td><td>Débutant</td><td>Entrée dans la sécurité, orienté gouvernance.</td></tr>
+          <tr><td>CEH</td><td>Intermédiaire</td><td>Théorique et coûteux ; utile surtout pour les RH.</td></tr>
+          <tr><td>OSCP (OffSec)</td><td>Avancé</td><td>Référence pentest, 24 h d'examen pratique.</td></tr>
+          <tr><td>BTL1 / BTL2 (Security Blue Team)</td><td>Intermédiaire</td><td>Blue team, analyse et réponse.</td></tr>
+          <tr><td>GCIH / GCIA (SANS)</td><td>Avancé</td><td>Défense et analyse, très reconnu (coût élevé).</td></tr>
+          <tr><td>AWS Security Specialty</td><td>Intermédiaire</td><td>Sécurité cloud AWS.</td></tr>
+          <tr><td>CKS (Kubernetes)</td><td>Intermédiaire</td><td>Sécurité des clusters.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout note">
+        <span class="ico">🎓</span>
+        <div>
+          <span class="title">Certification ≠ compétence</span>
+          <p>Une certification ouvre une porte RH ; c'est le <strong>portfolio</strong> (labs documentés, projets, writeups, contributions) qui convainc un recruteur technique. Commence par Security+ ou eJPT, mais construis ton portfolio en parallèle.</p>
+        </div>
+      </div>
+
+      <h2>2. Se former gratuitement</h2>
+      <ul>
+        <li><strong>TryHackMe</strong> — parcours Pre Security, Jr Penetration Tester, SOC Level 1.</li>
+        <li><strong>PortSwigger Web Security Academy</strong> — la meilleure ressource web, gratuite.</li>
+        <li><strong>OverTheWire</strong> — Bandit, Natas, Leviathan.</li>
+        <li><strong>picoCTF</strong> — CTF pédagogique.</li>
+        <li><strong>CryptoHack</strong> — cryptographie par la pratique.</li>
+        <li><strong>CyberDefenders / LetsDefend</strong> — blue team.</li>
+        <li><strong>MITRE ATT&amp;CK</strong> — base de connaissances des techniques adverses.</li>
+        <li><strong>ANSSI</strong> — guides, recommandations, formations (SecNumAcadémie).</li>
+      </ul>
+
+      <h2>3. La veille : 20 minutes par semaine</h2>
+      <table>
+        <thead><tr><th>Source</th><th>Intérêt</th></tr></thead>
+        <tbody>
+          <tr><td>CERT-FR (ANSSI)</td><td>Alertes et bulletins francophones.</td></tr>
+          <tr><td>CISA KEV</td><td>Vulnérabilités exploitées à corriger en priorité.</td></tr>
+          <tr><td>NVD / CVE.org</td><td>Fiches techniques.</td></tr>
+          <tr><td>The Hacker News, BleepingComputer</td><td>Actualité des incidents.</td></tr>
+          <tr><td>Project Zero, Talos, Securelist</td><td>Analyses techniques approfondies.</td></tr>
+          <tr><td>Krebs on Security</td><td>Enquêtes et fraude.</td></tr>
+        </tbody>
+      </table>
+      <p>Astuce : un lecteur RSS (Feedly, FreshRSS) et une liste de 5 sources maximum. La veille utile est celle qu'on lit vraiment.</p>
+
+      <h2>4. Communautés</h2>
+      <ul>
+        <li><strong>Discord</strong> TryHackMe, Hack The Box, PortSwigger.</li>
+        <li><strong>r/netsec</strong>, <strong>r/AskNetsec</strong>, <strong>r/blueteamsec</strong>.</li>
+        <li><strong>CTF</strong> — participe en équipe, même débutant (picoCTF, Root-Me).</li>
+        <li><strong>Meetups et conférences</strong> — le Hack, SSTIC, DEF CON, BSides.</li>
+        <li><strong>Open source</strong> — contribuer à un outil de sécurité est un excellent CV.</li>
+      </ul>
+
+      <h2>5. Construire un portfolio crédible</h2>
+      <ol>
+        <li><strong>Un blog ou un dépôt</strong> avec 5 à 10 writeups de labs (sans spoiler les challenges actifs).</li>
+        <li><strong>Un projet concret</strong> : script de durcissement, règle de détection, outil d'audit, analyse d'un malware en sandbox.</li>
+        <li><strong>Des rapports</strong> : même fictifs, montre que tu sais écrire pour un décideur.</li>
+        <li><strong>Un CV orienté résultats</strong> : « réduit de X le temps de triage », « détecté Y », pas seulement une liste d'outils.</li>
+      </ol>
+      <div class="callout warn">
+        <span class="ico">🧾</span>
+        <div>
+          <span class="title">Ne publie jamais de données sensibles</span>
+          <p>Anonymise les IP, noms de clients et identifiants. Un writeup ne doit pas faciliter une attaque réelle ni exposer des informations confidentielles.</p>
+        </div>
+      </div>
+
+      <h2>6. Plan d'action 90 jours</h2>
+      <table>
+        <thead><tr><th>Période</th><th>Objectifs</th></tr></thead>
+        <tbody>
+          <tr><td>Jours 1–30</td><td>Modules 00–04, Bandit 0–15, notes quotidiennes, un writeup publié.</td></tr>
+          <tr><td>Jours 31–60</td><td>Module 05 + PortSwigger Apprentice, 10 labs web, un mini-projet outil.</td></tr>
+          <tr><td>Jours 61–90</td><td>Modules 06–09, une machine THM/HTB documentée, révision et choix de certification.</td></tr>
+        </tbody>
+      </table>
+      <p>À la fin, tu dois pouvoir : expliquer un incident, reproduire une attaque en lab, proposer une remédiation, et présenter tout cela en 10 minutes.</p>
+
+      <h2>7. Les qualités qui font la différence</h2>
+      <ul>
+        <li><strong>Rigueur</strong> — noter, vérifier, reproduire.</li>
+        <li><strong>Curiosité méthodique</strong> — comprendre avant d'utiliser un outil.</li>
+        <li><strong>Communication</strong> — expliquer simplement un sujet complexe.</li>
+        <li><strong>Éthique</strong> — le cadre légal n'est pas une formalité.</li>
+        <li><strong>Résilience</strong> — les labs échouent souvent ; c'est normal.</li>
+      </ul>
+
+      <div class="callout tip">
+        <span class="ico">🚀</span>
+        <div>
+          <span class="title">Et maintenant ?</span>
+          <p>Choisis un domaine (web, SOC, cloud, forensic) et approfondis-le pendant 3 mois. La cybersécurité est trop vaste pour être maîtrisée en largeur : la valeur vient de la profondeur sur un socle large.</p>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz final</h2>
+
+        <div class="quiz" data-explain="Le portfolio et les labs documentés pèsent plus lourd qu'une liste de certifications auprès d'un recruteur technique.">
+          <p class="quiz-q">1. Qu'est-ce qui crédibilise le plus un profil junior ?</p>
+          <button class="quiz-opt" data-correct="false">Le nombre de certifications</button>
+          <button class="quiz-opt" data-correct="true">Un portfolio de labs et de rapports documentés</button>
+          <button class="quiz-opt" data-correct="false">La connaissance de tous les outils</button>
+          <button class="quiz-opt" data-correct="false">Un CV de 4 pages</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le CERT-FR est le centre de réponse aux incidents gouvernemental français, rattaché à l'ANSSI.">
+          <p class="quiz-q">2. Quelle source pour les alertes francophones ?</p>
+          <button class="quiz-opt" data-correct="false">Le KEV</button>
+          <button class="quiz-opt" data-correct="true">Le CERT-FR</button>
+          <button class="quiz-opt" data-correct="false">picoCTF</button>
+          <button class="quiz-opt" data-correct="false">CryptoHack</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="La profondeur sur un domaine, après un socle large, est ce qui crée de la valeur.">
+          <p class="quiz-q">3. Comment progresser après ce parcours ?</p>
+          <button class="quiz-opt" data-correct="false">Apprendre 50 outils en surface</button>
+          <button class="quiz-opt" data-correct="true">Approfondir un domaine pendant plusieurs mois</button>
+          <button class="quiz-opt" data-correct="false">Arrêter la pratique</button>
+          <button class="quiz-opt" data-correct="false">Ne lire que les actualités</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Une certification ouvre la porte ; le portfolio fait entrer.</li>
+            <li>5 sources de veille suffisent, lues régulièrement.</li>
+            <li>Publier des writeups anonymisés construit la crédibilité.</li>
+            <li>Approfondir un domaine après avoir couvert le socle.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Dernier module ! Marque-le pour atteindre 100 %.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 12. Parcours terminé, la pratique continue.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

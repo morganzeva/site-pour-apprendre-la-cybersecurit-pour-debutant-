@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 02 — Réseaux pour la cybersécurité | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="02">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 02 · Technique</p>
+      <h1>Réseaux pour la cybersécurité</h1>
+      <p class="lead">
+        Impossible de défendre ou d'attaquer ce qu'on ne comprend pas. Ce module couvre
+        les protocoles qu'on retrouve dans 95 % des investigations : IP, TCP/UDP, DNS,
+        HTTP et TLS — puis la capture de trafic avec Wireshark et le scan avec nmap.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Technique</span>
+        <span class="chip">⏱ 55 min</span>
+        <span class="chip">Niveau débutant+</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Le modèle en couches</h2>
+      <p>Deux modèles cohabitent. Retiens surtout la correspondance et le rôle de chaque couche.</p>
+      <table>
+        <thead><tr><th>OSI</th><th>TCP/IP</th><th>Rôle</th><th>Exemples</th></tr></thead>
+        <tbody>
+          <tr><td>7. Application</td><td rowspan="3">Application</td><td>Ce que l'utilisateur manipule</td><td>HTTP, DNS, SMTP, SSH</td></tr>
+          <tr><td>6. Présentation</td><td>Encodage, chiffrement</td><td>TLS, ASCII, JPEG</td></tr>
+          <tr><td>5. Session</td><td>Gestion des sessions</td><td>Cookies, RPC</td></tr>
+          <tr><td>4. Transport</td><td>Transport</td><td>Fiabilité, ports</td><td>TCP, UDP, QUIC</td></tr>
+          <tr><td>3. Réseau</td><td>Internet</td><td>Adressage logique, routage</td><td>IP, ICMP</td></tr>
+          <tr><td>2. Liaison</td><td rowspan="2">Accès réseau</td><td>Adressage physique local</td><td>Ethernet, ARP, Wi-Fi</td></tr>
+          <tr><td>1. Physique</td><td>Signaux, câbles</td><td>RJ45, fibre</td></tr>
+        </tbody>
+      </table>
+      <div class="callout note">
+        <span class="ico">📦</span>
+        <div>
+          <span class="title">Encapsulation</span>
+          <p>Chaque couche ajoute son en-tête : la donnée applicative devient segment TCP (en-tête + données), puis paquet IP, puis trame Ethernet. Une capture Wireshark te montre exactement ces couches — c'est le meilleur moyen de comprendre.</p>
+        </div>
+      </div>
+
+      <h2>2. Adressage IP et CIDR</h2>
+      <p>Une adresse IPv4 fait 32 bits, notée en 4 octets. Le <strong>masque</strong> sépare la partie réseau de la partie hôte.</p>
+      <pre><code>192.168.1.10/24
+└─ réseau : 192.168.1.0
+└─ hôte   : .10
+└─ /24 = 24 bits de réseau, 8 bits d'hôte → 256 adresses (254 utilisables)
+
+/24 → 256      /16 → 65 536      /8 → 16 777 216</code></pre>
+      <p><strong>Plages privées</strong> (RFC 1918), non routables sur Internet :</p>
+      <ul>
+        <li><code>10.0.0.0/8</code></li>
+        <li><code>172.16.0.0/12</code> (de 172.16.0.0 à 172.31.255.255)</li>
+        <li><code>192.168.0.0/16</code></li>
+        <li><code>127.0.0.0/8</code> — boucle locale (<code>localhost</code>)</li>
+        <li><code>169.254.0.0/16</code> — lien-local (APIPA), signe souvent d'un DHCP en échec</li>
+      </ul>
+      <p>Le <strong>NAT</strong> traduit les adresses privées en une adresse publique : c'est pourquoi ton PC n'a pas besoin d'une IP publique. Conséquence sécurité : les machines internes ne sont pas joignables directement depuis Internet — sauf via un port forwarding mal configuré.</p>
+
+      <h2>3. Ports et protocoles à connaître</h2>
+      <table>
+        <thead><tr><th>Port</th><th>Protocole</th><th>Note sécurité</th></tr></thead>
+        <tbody>
+          <tr><td>22</td><td>SSH</td><td>Cible de brute force ; désactiver l'auth par mot de passe.</td></tr>
+          <tr><td>23</td><td>Telnet</td><td>En clair — ne jamais exposer.</td></tr>
+          <tr><td>25 / 587</td><td>SMTP</td><td>Relais ouvert = spam, usurpation.</td></tr>
+          <tr><td>53</td><td>DNS</td><td>Amplification DDoS, tunneling, exfiltration.</td></tr>
+          <tr><td>80 / 443</td><td>HTTP / HTTPS</td><td>Surface web principale.</td></tr>
+          <tr><td>139 / 445</td><td>NetBIOS / SMB</td><td>EternalBlue, partages exposés.</td></tr>
+          <tr><td>3306 / 5432</td><td>MySQL / PostgreSQL</td><td>Ne doivent jamais être publics.</td></tr>
+          <tr><td>3389</td><td>RDP</td><td>Brute force et rançongiciels ; à placer derrière un VPN.</td></tr>
+          <tr><td>6379</td><td>Redis</td><td>Souvent sans auth par défaut.</td></tr>
+          <tr><td>8080 / 8443</td><td>HTTP(S) alternatif</td><td>Interfaces d'admin, proxys.</td></tr>
+        </tbody>
+      </table>
+      <p>Un port <strong>ouvert</strong> = un service qui écoute = une surface d'attaque potentielle. La première question d'un audit réseau est toujours : « qu'est-ce qui écoute, et est-ce nécessaire ? »</p>
+
+      <h2>4. TCP, UDP et le handshake</h2>
+      <p><strong>TCP</strong> est orienté connexion et fiable : les données arrivent dans l'ordre, avec acquittement. <strong>UDP</strong> est sans connexion, plus rapide, sans garantie (DNS, VoIP, jeux, QUIC).</p>
+      <pre><code>Handshake TCP (3 étapes)
+Client ── SYN ───────────────▶ Serveur
+Client ◀─ SYN-ACK ──────────── Serveur
+Client ── ACK ───────────────▶ Serveur
+         (connexion établie)
+
+Fermeture : FIN / ACK / FIN / ACK</code></pre>
+      <p>En analyse de trafic, un <strong>scan de ports</strong> se repère souvent à des SYN sans ACK final, ou à des RST. Un pic de SYN vers de nombreux ports = balayage.</p>
+
+      <h2>5. DNS, ARP, DHCP : les trois « annuaires »</h2>
+      <ul>
+        <li><strong>DNS</strong> — traduit un nom en adresse IP. Requêtes : A (IPv4), AAAA (IPv6), MX (mail), TXT (SPF/DKIM/DMARC), CNAME, NS. Attaques : empoisonnement de cache, typosquatting, tunneling DNS pour exfiltrer des données.</li>
+        <li><strong>ARP</strong> — associe une IP à une adresse MAC sur le réseau local. Sans défense, l'<strong>ARP spoofing</strong> permet une attaque de l'homme du milieu (MITM) sur le LAN.</li>
+        <li><strong>DHCP</strong> — attribue les adresses automatiquement. Un <strong>rogue DHCP</strong> peut distribuer une passerelle malveillante.</li>
+      </ul>
+
+      <h2>6. HTTP et TLS en bref</h2>
+      <p>Une requête HTTP est du texte :</p>
+      <pre><code>GET /login HTTP/1.1
+Host: exemple.fr
+Cookie: session=abc123
+User-Agent: Mozilla/5.0
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Set-Cookie: session=def456; Secure; HttpOnly; SameSite=Lax</code></pre>
+      <p><strong>HTTPS</strong> = HTTP dans un tunnel TLS. TLS assure confidentialité (chiffrement), intégrité (MAC) et authentification du serveur (certificat). Le handshake TLS 1.3 tient en un aller-retour :</p>
+      <ol>
+        <li>Le client envoie <em>ClientHello</em> (versions, suites, clé publique éphémère).</li>
+        <li>Le serveur répond <em>ServerHello</em> + certificat + sa clé éphémère.</li>
+        <li>Les deux dérivent la même clé de session (Diffie-Hellman éphémère) et chiffrent la suite.</li>
+      </ol>
+      <p>La <strong>forward secrecy</strong> (clés éphémères) garantit qu'une clé privée volée plus tard ne déchiffre pas les sessions passées.</p>
+      <div class="callout warn">
+        <span class="ico">🔓</span>
+        <div>
+          <span class="title">HTTPS ne veut pas dire « sûr »</span>
+          <p>Un site de phishing peut avoir un cadenas valide. Le certificat prouve l'identité du domaine, pas son honnêteté. Vérifie toujours <em>le nom</em> du domaine.</p>
+        </div>
+      </div>
+
+      <h2>7. Capturer du trafic avec Wireshark</h2>
+      <p>Wireshark capture les paquets et les décode couche par couche. Les filtres d'affichage sont indispensables :</p>
+      <pre><code>ip.addr == 192.168.1.10          # tout le trafic vers/depuis cette IP
+tcp.port == 443                   # trafic TCP sur le port 443
+http.request.method == "POST"     # requêtes POST
+http.host contains "exemple"      # nom d'hôte
+dns.qry.name contains "evil"      # requêtes DNS
+tls.handshake.type == 1           # ClientHello
+tcp.flags.syn == 1 && tcp.flags.ack == 0   # SYN seuls (scan)
+!(arp || icmp)                    # exclure ARP et ICMP</code></pre>
+      <p>Sur Linux, <code>tcpdump</code> fait le même travail en ligne de commande :</p>
+      <pre><code>sudo tcpdump -i eth0 -nn -A port 80
+sudo tcpdump -i any -w capture.pcap    # puis ouvrir capture.pcap dans Wireshark</code></pre>
+
+      <h2>8. Découvrir un réseau avec nmap</h2>
+      <pre><code>nmap 192.168.1.0/24                 # quelles machines répondent ?
+nmap -sV -p 22,80,443 192.168.1.10  # versions des services
+nmap -sS -p- 192.168.1.10           # scan SYN de tous les ports (root)
+nmap -sU -p 53,161 192.168.1.10     # ports UDP
+nmap -O 192.168.1.10                # devine l'OS
+nmap --script vuln 192.168.1.10     # scripts de détection (bruyant)</code></pre>
+      <div class="callout danger">
+        <span class="ico">🚫</span>
+        <div>
+          <span class="title">Périmètre</span>
+          <p>Scanner un réseau qui n'est pas le tien est illégal. En lab, utilise ton réseau Host-only VirtualBox ou les plateformes prévues. En entreprise, le scan doit figurer dans le contrat.</p>
+        </div>
+      </div>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 2 heures</span>
+          <ol>
+            <li>Installe Wireshark et capture 2 minutes de ton propre trafic pendant que tu ouvres un site en HTTPS. Retrouve le <em>ClientHello</em> et le certificat.</li>
+            <li>Télécharge un pcap d'entraînement sur <strong>malware-traffic-analysis.net</strong> et identifie : résolution DNS, IP serveur, user-agent.</li>
+            <li>Dans une VM, lance <code>nmap -sV</code> contre ta propre VM cible (Metasploitable) et note les services exposés.</li>
+            <li>Termine les niveaux 0 à 10 de <strong>OverTheWire Bandit</strong> (SSH, fichiers, permissions).</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="Le masque /24 laisse 8 bits d'hôte, soit 2^8 = 256 adresses.">
+          <p class="quiz-q">1. Combien d'adresses contient un réseau en /24 ?</p>
+          <button class="quiz-opt" data-correct="false">24</button>
+          <button class="quiz-opt" data-correct="false">128</button>
+          <button class="quiz-opt" data-correct="true">256</button>
+          <button class="quiz-opt" data-correct="false">65 536</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="SYN → SYN-ACK → ACK est le handshake TCP.">
+          <p class="quiz-q">2. Quel est l'ordre du handshake TCP ?</p>
+          <button class="quiz-opt" data-correct="false">ACK → SYN → SYN-ACK</button>
+          <button class="quiz-opt" data-correct="true">SYN → SYN-ACK → ACK</button>
+          <button class="quiz-opt" data-correct="false">SYN → ACK → FIN</button>
+          <button class="quiz-opt" data-correct="false">SYN-ACK → SYN → RST</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le port 443 correspond à HTTPS. Le 22 est SSH, le 53 DNS, le 445 SMB.">
+          <p class="quiz-q">3. Quel port utilise HTTPS par défaut ?</p>
+          <button class="quiz-opt" data-correct="false">22</button>
+          <button class="quiz-opt" data-correct="false">53</button>
+          <button class="quiz-opt" data-correct="true">443</button>
+          <button class="quiz-opt" data-correct="false">445</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Un cadenas valide prouve seulement que le domaine possède un certificat, pas qu'il est légitime.">
+          <p class="quiz-q">4. Un site avec un cadenas HTTPS est…</p>
+          <button class="quiz-opt" data-correct="false">Toujours légitime</button>
+          <button class="quiz-opt" data-correct="true">Chiffré, mais potentiellement malveillant</button>
+          <button class="quiz-opt" data-correct="false">Impossible à usurper</button>
+          <button class="quiz-opt" data-correct="false">Forcément une banque</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Chaque couche ajoute un en-tête ; Wireshark rend cela visible.</li>
+            <li>Un port ouvert = un service = une surface d'attaque.</li>
+            <li>DNS, ARP et DHCP sont des cibles classiques de détournement local.</li>
+            <li>HTTPS chiffre, mais ne certifie pas l'honnêteté du site.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 02.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

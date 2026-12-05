@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 03 — Linux et durcissement système | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="03">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 03 · Technique</p>
+      <h1>Linux et durcissement système</h1>
+      <p class="lead">
+        Linux est partout : serveurs web, cloud, conteneurs, objets connectés.
+        Ce module couvre ce qu'il faut maîtriser pour auditer et durcir une machine :
+        utilisateurs, permissions, processus, journaux et SSH.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Technique</span>
+        <span class="chip">⏱ 50 min</span>
+        <span class="chip">Niveau intermédiaire</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. L'arborescence, en 30 secondes</h2>
+      <table>
+        <thead><tr><th>Chemin</th><th>Contenu</th></tr></thead>
+        <tbody>
+          <tr><td><code>/etc</code></td><td>Configuration du système (fichiers texte).</td></tr>
+          <tr><td><code>/home</code></td><td>Répertoires personnels des utilisateurs.</td></tr>
+          <tr><td><code>/root</code></td><td>Répertoire personnel de root.</td></tr>
+          <tr><td><code>/var/log</code></td><td>Journaux système et applicatifs.</td></tr>
+          <tr><td><code>/tmp</code></td><td>Temporaire, accessible à tous — attention aux fichiers piégés.</td></tr>
+          <tr><td><code>/bin</code>, <code>/usr/bin</code></td><td>Exécutables.</td></tr>
+          <tr><td><code>/etc/passwd</code></td><td>Comptes (lisible par tous, sans mot de passe).</td></tr>
+          <tr><td><code>/etc/shadow</code></td><td>Hachages de mots de passe (root seulement).</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Utilisateurs, groupes et privilèges</h2>
+      <pre><code>id                      # uid, gid et groupes de l'utilisateur courant
+whoami                  # nom courant
+cat /etc/passwd         # format : nom:x:uid:gid:commentaire:home:shell
+sudo -l                 # que puis-je exécuter avec sudo ?
+last                    # dernières connexions
+w                       # qui est connecté, et que fait-il ?</code></pre>
+      <p>Le principe fondamental : <strong>moindre privilège</strong>. Un service qui n'a besoin que de lire des fichiers ne doit pas tourner en root. Un utilisateur qui consulte un site n'a pas besoin d'un compte administrateur.</p>
+      <div class="callout note">
+        <span class="ico">👤</span>
+        <div>
+          <span class="title">UID 0 = root</span>
+          <p>Sur Linux, tout ce qui a l'UID 0 est root, quel que soit son nom. Un compte nommé <code>admin</code> avec UID 0 est un root déguisé.</p>
+        </div>
+      </div>
+
+      <h2>3. Permissions : lire, écrire, exécuter</h2>
+      <pre><code>-rwxr-x---  1 alice devs  4096 déc. 4 10:12 script.sh
+ │└┬┘└┬┘└┬┘
+ │ │  │  └── autres  : --- (rien)
+ │ │  └───── groupe  : r-x (lecture + exécution)
+ │ └──────── propriétaire : rwx (tout)
+ └────────── type : - fichier, d dossier, l lien</code></pre>
+      <table>
+        <thead><tr><th>Valeur</th><th>Permissions</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td>755</td><td>rwxr-xr-x</td><td>Exécutable public, dossier standard.</td></tr>
+          <tr><td>644</td><td>rw-r--r--</td><td>Fichier de config lisible par tous.</td></tr>
+          <tr><td>600</td><td>rw-------</td><td>Clé privée, fichier sensible.</td></tr>
+          <tr><td>777</td><td>rwxrwxrwx</td><td class="badge danger">À éviter</td></tr>
+        </tbody>
+      </table>
+      <pre><code>chmod 600 ~/.ssh/id_ed25519     # clé privée : personne d'autre
+chmod 755 /usr/local/bin/tool   # exécutable pour tous
+chown alice:devs fichier.txt    # changer propriétaire et groupe
+umask                           # permissions retirées par défaut (souvent 022)</code></pre>
+
+      <h3>Les bits spéciaux</h3>
+      <ul>
+        <li><strong>SUID</strong> (<code>chmod u+s</code>) — l'exécutable tourne avec les droits du propriétaire. Un binaire SUID root mal codé = escalade de privilèges.</li>
+        <li><strong>SGID</strong> (<code>chmod g+s</code>) — hérite du groupe du dossier.</li>
+        <li><strong>Sticky bit</strong> (<code>chmod +t</code>) — sur <code>/tmp</code> : seul le propriétaire peut supprimer son fichier.</li>
+      </ul>
+      <pre><code># Trouver les binaires SUID (souvent la première chose à auditer)
+find / -perm -4000 -type f 2>/dev/null</code></pre>
+      <div class="callout warn">
+        <span class="ico">⚠️</span>
+        <div>
+          <span class="title">SUID et escalade</span>
+          <p>Un binaire SUID qui permet d'exécuter une commande arbitraire (éditeur, paginateur, interpréteur) donne root à l'utilisateur. C'est une technique classique de <em>privilege escalation</em> — et donc un point à vérifier en durcissement.</p>
+        </div>
+      </div>
+
+      <h2>4. Processus et services</h2>
+      <pre><code>ps aux                  # tous les processus
+ps aux --sort=-%cpu | head
+top                     # moniteur interactif
+ss -tulpn               # ports en écoute (remplace netstat)
+systemctl status ssh    # état d'un service
+systemctl list-units --type=service --state=running
+journalctl -u ssh -n 50 # 50 dernières lignes du service SSH
+lsof -i :8080           # quel processus écoute sur 8080 ?</code></pre>
+      <p>En audit, la question est : <strong>quels services écoutent, et sont-ils nécessaires ?</strong> Chaque service inutile est une surface d'attaque gratuite.</p>
+
+      <h2>5. Journaux : la matière première de l'analyse</h2>
+      <table>
+        <thead><tr><th>Fichier / commande</th><th>Contenu</th></tr></thead>
+        <tbody>
+          <tr><td><code>/var/log/auth.log</code> (Debian) / <code>/var/log/secure</code> (RHEL)</td><td>Authentifications, sudo, SSH.</td></tr>
+          <tr><td><code>/var/log/syslog</code></td><td>Journal système général.</td></tr>
+          <tr><td><code>/var/log/apache2/access.log</code></td><td>Requêtes web (attaques visibles).</td></tr>
+          <tr><td><code>journalctl -xe</code></td><td>Erreurs récentes via systemd.</td></tr>
+          <tr><td><code>lastb</code></td><td>Échecs de connexion.</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Les 10 IP qui échouent le plus à s'authentifier
+grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head
+
+# Connexions réussies
+grep "Accepted" /var/log/auth.log | tail -20</code></pre>
+
+      <h2>6. Durcir SSH</h2>
+      <p>SSH est le point d'entrée d'administration le plus attaqué. Configuration minimale dans <code>/etc/ssh/sshd_config</code> :</p>
+      <pre><code>PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+LoginGraceTime 20
+AllowUsers alice deploy
+X11Forwarding no</code></pre>
+      <pre><code># Générer une clé moderne
+ssh-keygen -t ed25519 -a 100 -C "alice@laptop"
+ssh-copy-id alice@serveur
+
+# Recharger après modification
+sudo sshd -t          # tester la config avant de recharger !
+sudo systemctl reload ssh</code></pre>
+      <div class="callout danger">
+        <span class="ico">🔐</span>
+        <div>
+          <span class="title">Ne te verrouille pas dehors</span>
+          <p>Avant de désactiver l'authentification par mot de passe, vérifie que ta clé fonctionne dans une <strong>seconde session</strong> ouverte. Garde un accès console (fournisseur cloud) en secours.</p>
+        </div>
+      </div>
+
+      <h3>fail2ban</h3>
+      <p>Bannit temporairement les IP qui échouent trop souvent :</p>
+      <pre><code>sudo apt install fail2ban
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status sshd</code></pre>
+
+      <h2>7. Mises à jour et audit</h2>
+      <pre><code>sudo apt update && sudo apt upgrade -y      # Debian/Ubuntu
+sudo dnf upgrade --refresh                  # RHEL/Fedora
+
+# Mises à jour de sécurité automatiques (Debian/Ubuntu)
+sudo apt install unattended-upgrades
+sudo dpkg-reconfigure --priority=low unattended-upgrades
+
+# Audit de configuration
+sudo apt install lynis && sudo lynis audit system
+sudo apt install auditd && sudo systemctl enable --now auditd</code></pre>
+      <p><strong>Lynis</strong> produit un score de durcissement et une liste de recommandations. <strong>auditd</strong> journalise les appels système sensibles (exécutions, modifications de fichiers) — précieux en forensic.</p>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 2 à 3 heures</span>
+          <ol>
+            <li>Sur une VM Debian/Ubuntu, crée un utilisateur <code>audit</code>, donne-lui sudo, puis retire-lui.</li>
+            <li>Termine <strong>OverTheWire Bandit niveaux 0 → 20</strong> : permissions, SUID, cron, find.</li>
+            <li>Configure SSH par clé, désactive les mots de passe, installe fail2ban, vérifie avec <code>ss -tulpn</code>.</li>
+            <li>Lance <code>lynis audit system</code> et corrige 3 recommandations.</li>
+            <li>Sur TryHackMe, fais la room <em>« Linux Privilege Escalation »</em> (section gratuite).</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="600 = rw------- : seul le propriétaire lit et écrit. C'est le mode attendu pour une clé privée.">
+          <p class="quiz-q">1. Quelles permissions pour une clé privée SSH ?</p>
+          <button class="quiz-opt" data-correct="false">777</button>
+          <button class="quiz-opt" data-correct="false">644</button>
+          <button class="quiz-opt" data-correct="true">600</button>
+          <button class="quiz-opt" data-correct="false">755</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le SUID fait exécuter le binaire avec les droits du propriétaire, souvent root.">
+          <p class="quiz-q">2. Que fait le bit SUID sur un binaire ?</p>
+          <button class="quiz-opt" data-correct="false">Il le rend lisible par tous</button>
+          <button class="quiz-opt" data-correct="true">Il l'exécute avec les droits du propriétaire</button>
+          <button class="quiz-opt" data-correct="false">Il le chiffre</button>
+          <button class="quiz-opt" data-correct="false">Il le rend immuable</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="PasswordAuthentication no force l'usage de clés et supprime la surface de brute force par mot de passe.">
+          <p class="quiz-q">3. Quelle directive SSH réduit le plus la surface de brute force ?</p>
+          <button class="quiz-opt" data-correct="false">X11Forwarding no</button>
+          <button class="quiz-opt" data-correct="true">PasswordAuthentication no</button>
+          <button class="quiz-opt" data-correct="false">MaxAuthTries 3</button>
+          <button class="quiz-opt" data-correct="false">LoginGraceTime 20</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="ss -tulpn liste les sockets en écoute (TCP/UDP) avec le processus associé.">
+          <p class="quiz-q">4. Quelle commande liste les ports en écoute ?</p>
+          <button class="quiz-opt" data-correct="false">ps aux</button>
+          <button class="quiz-opt" data-correct="false">ls -la</button>
+          <button class="quiz-opt" data-correct="true">ss -tulpn</button>
+          <button class="quiz-opt" data-correct="false">df -h</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Moindre privilège : ni root inutile, ni service superflu.</li>
+            <li>Les permissions se lisent <code>propriétaire / groupe / autres</code>.</li>
+            <li>SUID mal maîtrisé = escalade de privilèges.</li>
+            <li>SSH : clés uniquement, root interdit, fail2ban en filet.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 03.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

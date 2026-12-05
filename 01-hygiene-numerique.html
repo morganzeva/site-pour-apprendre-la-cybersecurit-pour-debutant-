@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 01 — Hygiène numérique et authentification | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="01">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 01 · Fondamentaux</p>
+      <h1>Hygiène numérique et authentification</h1>
+      <p class="lead">
+        90 % des compromissions commencent par un mot de passe faible, une session volée
+        ou un clic sur un lien piégé. Ce module donne les réflexes qui bloquent la majorité
+        des attaques opportunistes — et qui servent aussi en entreprise.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Fondamentaux</span>
+        <span class="chip">⏱ 40 min</span>
+        <span class="chip">Niveau débutant</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Pourquoi l'hygiène passe avant les outils</h2>
+      <p>
+        Un attaquant rationnel choisit le chemin le plus simple. Or le plus simple est rarement
+        une faille zero-day à un million de dollars : c'est un compte sans MFA, un serveur
+        non patché, ou un utilisateur pressé. La plupart des intrusions réelles exploitent
+        des <strong>faiblesses connues et évitables</strong>.
+      </p>
+      <div class="callout note">
+        <span class="ico">📊</span>
+        <div>
+          <span class="title">Ordre de grandeur</span>
+          <p>Les rapports annuels (Verizon DBIR, Microsoft, ANSSI) convergent : le facteur humain — phishing, erreur de configuration, vol d'identifiants — intervient dans <strong>70 à 90 %</strong> des incidents. La technique ne remplace pas les réflexes ; elle les complète.</p>
+        </div>
+      </div>
+
+      <h2>2. Mots de passe : ce qui compte vraiment</h2>
+      <p>
+        La force d'un mot de passe se mesure en <strong>entropie</strong>, exprimée en bits :
+        c'est le nombre de tentatives nécessaires pour le deviner par force brute.
+      </p>
+      <pre><code>Entropie (bits) ≈ longueur × log2(taille de l'alphabet)
+
+Exemples :
+- 8 caractères minuscules (26)          → 8 × 4,7  ≈ 38 bits   (cassable en heures)
+- 12 caractères minuscules + chiffres   → 12 × 5,2 ≈ 62 bits   (solide)
+- 5 mots Diceware (~7776 mots)          → 5 × 12,9 ≈ 65 bits   (très solide, mémorisable)</code></pre>
+
+      <h3>Les recommandations qui ont changé</h3>
+      <p>Les anciennes règles (« 8 caractères, majuscule, chiffre, symbole, changer tous les 90 jours ») sont aujourd'hui considérées comme contre-productives. Les référentiels actuels (NIST SP 800-63B, ANSSI) recommandent :</p>
+      <ul>
+        <li><strong>La longueur avant la complexité</strong> — viser 12–16 caractères minimum, ou une phrase de passe de 4–6 mots.</li>
+        <li><strong>Pas de rotation forcée</strong> — elle pousse à des variantes prévisibles (<code>Été2024!</code> → <code>Été2025!</code>). On change un mot de passe quand il est compromis.</li>
+        <li><strong>Vérifier contre les fuites connues</strong> — un mot de passe présent dans une base de fuite est considéré comme cassé, même s'il est « complexe ».</li>
+        <li><strong>Pas de règles de composition artificielles</strong> qui réduisent l'espace de recherche.</li>
+      </ul>
+
+      <div class="callout warn">
+        <span class="ico">⚠️</span>
+        <div>
+          <span class="title">Le piège de la réutilisation</span>
+          <p>Un seul mot de passe réutilisé partout transforme chaque fuite de site en compromission de <em>tous</em> tes comptes. C'est l'attaque dite de <strong>credential stuffing</strong> : les attaquants rejouent automatiquement les couples e-mail / mot de passe fuités sur des centaines de services.</p>
+        </div>
+      </div>
+
+      <h3>Gestionnaires de mots de passe</h3>
+      <p>La bonne réponse pratique : <strong>un mot de passe unique et aléatoire par service</strong>, généré et stocké dans un gestionnaire chiffré.</p>
+      <table>
+        <thead><tr><th>Outil</th><th>Modèle</th><th>Points forts</th></tr></thead>
+        <tbody>
+          <tr><td>Bitwarden</td><td>Cloud, open source</td><td>Gratuit, multi-plateforme, partage d'équipe.</td></tr>
+          <tr><td>KeePassXC</td><td>Local, open source</td><td>Fichier chiffré que tu contrôles, hors ligne.</td></tr>
+          <tr><td>1Password</td><td>Cloud, commercial</td><td>Ergonomie, audit, fonctionnalités pro.</td></tr>
+          <tr><td>Pass (Unix)</td><td>Local, GPG</td><td>Intégrable dans le terminal, minimaliste.</td></tr>
+        </tbody>
+      </table>
+      <p>Le mot de passe maître doit être <strong>long, unique et mémorisé</strong> — c'est la seule clé à retenir. Active la MFA sur le gestionnaire lui-même.</p>
+
+      <h2>3. Authentification multifacteur (MFA)</h2>
+      <p>Trois familles de facteurs :</p>
+      <ul>
+        <li><strong>Ce que je sais</strong> — mot de passe, code PIN.</li>
+        <li><strong>Ce que je possède</strong> — téléphone, clé matérielle, certificat.</li>
+        <li><strong>Ce que je suis</strong> — biométrie.</li>
+      </ul>
+      <p>La MFA combine au moins deux familles. Toutes ne se valent pas :</p>
+      <table>
+        <thead><tr><th>Méthode</th><th>Résistance au phishing</th><th>Commentaire</th></tr></thead>
+        <tbody>
+          <tr><td>SMS / e-mail</td><td class="badge danger">Faible</td><td>Interceptable (SIM swap), codes relayés en temps réel.</td></tr>
+          <tr><td>TOTP (application)</td><td class="badge warn">Moyenne</td><td>Mieux que le SMS, mais un code peut être phishé.</td></tr>
+          <tr><td>Push avec numéro</td><td class="badge warn">Moyenne</td><td>Vulnérable au « MFA fatigue » (bombardement de demandes).</td></tr>
+          <tr><td>FIDO2 / WebAuthn (clé)</td><td class="badge ok">Forte</td><td>Lié au domaine : inutilisable sur un faux site. La référence.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout tip">
+        <span class="ico">🔑</span>
+        <div>
+          <span class="title">Priorité</span>
+          <p>Active la MFA <strong>d'abord</strong> sur : messagerie, banque, comptes cloud, gestionnaire de mots de passe, comptes administrateur. Ce sont les cibles à plus fort impact.</p>
+        </div>
+      </div>
+
+      <h2>4. Mises à jour et sauvegardes</h2>
+      <h3>Patch management personnel</h3>
+      <ul>
+        <li>Système d'exploitation, navigateur et extensions : mises à jour automatiques.</li>
+        <li>Logiciels tiers (PDF, Java, clients VPN) : souvent oubliés, souvent exploités.</li>
+        <li>Firmware du routeur : vérifier au moins une fois par an.</li>
+      </ul>
+      <h3>La règle de sauvegarde 3-2-1</h3>
+      <p><strong>3</strong> copies des données, sur <strong>2</strong> supports différents, dont <strong>1</strong> hors site (ou hors ligne). Une sauvegarde non testée n'est pas une sauvegarde : restaure régulièrement un fichier au hasard pour vérifier.</p>
+      <div class="callout danger">
+        <span class="ico">🦠</span>
+        <div>
+          <span class="title">Sauvegarde connectée = sauvegarde chiffrable</span>
+          <p>Un disque USB branché en permanence est chiffré par le rançongiciel en même temps que le reste. La copie « hors ligne » (débranchée, ou immuable côté cloud) est celle qui sauve.</p>
+        </div>
+      </div>
+
+      <h2>5. Chiffrement des données au repos</h2>
+      <p>Le chiffrement de disque protège les données si l'appareil est volé ou perdu.</p>
+      <ul>
+        <li><strong>Windows</strong> — BitLocker (version Pro) ou VeraCrypt.</li>
+        <li><strong>macOS</strong> — FileVault.</li>
+        <li><strong>Linux</strong> — LUKS (souvent proposé à l'installation).</li>
+        <li><strong>Mobile</strong> — chiffrement natif activé par le code de déverrouillage.</li>
+      </ul>
+      <p>Attention : le chiffrement protège la confidentialité <em>au repos</em>, pas contre un malware qui s'exécute pendant que la session est ouverte.</p>
+
+      <h2>6. Reconnaître le phishing</h2>
+      <p>Le phishing reste le vecteur numéro un. Les indices, du plus fiable au moins fiable :</p>
+      <ol>
+        <li><strong>Le domaine réel de l'expéditeur et des liens</strong> — survole le lien, lis de droite à gauche avant le premier <code>/</code>. <code>banque.com.evil.tld</code> n'est pas <code>banque.com</code>.</li>
+        <li><strong>L'incohérence de contexte</strong> — tu n'as pas de compte chez cet expéditeur, ou tu n'attendais pas ce message.</li>
+        <li><strong>L'urgence et la pression</strong> — « sous 24 h sinon suspension », « paiement urgent ».</li>
+        <li><strong>La demande d'action sensible</strong> — saisir un mot de passe, valider une MFA, payer par carte cadeau, ouvrir une pièce jointe.</li>
+        <li><strong>Les détails</strong> — fautes, logo flou, adresse « reply-to » différente, pièce jointe HTML ou ZIP.</li>
+      </ol>
+      <p>En entreprise, les protocoles e-mail aident :</p>
+      <table>
+        <thead><tr><th>Protocole</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SPF</strong></td><td>Liste les serveurs autorisés à envoyer pour le domaine.</td></tr>
+          <tr><td><strong>DKIM</strong></td><td>Signature cryptographique de l'e-mail.</td></tr>
+          <tr><td><strong>DMARC</strong></td><td>Politique appliquée si SPF/DKIM échouent (quarantaine, rejet).</td></tr>
+        </tbody>
+      </table>
+      <p>Ces protocoles réduisent l'usurpation mais ne bloquent pas un domaine ressemblant (<code>micros0ft.com</code>).</p>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 1 heure</span>
+          <ol>
+            <li>Installe <strong>Bitwarden</strong> ou <strong>KeePassXC</strong> et migre 5 comptes avec des mots de passe générés de 20+ caractères.</li>
+            <li>Vérifie tes adresses sur <strong>haveibeenpwned.com</strong> et change les mots de passe des comptes compromis.</li>
+            <li>Active la MFA (TOTP) sur ta messagerie et ton compte cloud.</li>
+            <li>Sur <strong>TryHackMe</strong>, fais la room <em>« Phishing Emails in Action »</em> (gratuite) et analyse les en-têtes d'un e-mail de test.</li>
+            <li>Configure une sauvegarde 3-2-1 d'un dossier important et <strong>teste une restauration</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="La longueur augmente l'entropie bien plus efficacement que l'ajout d'un symbole.">
+          <p class="quiz-q">1. Quel mot de passe est le plus solide ?</p>
+          <button class="quiz-opt" data-correct="false">P@ssw0rd!</button>
+          <button class="quiz-opt" data-correct="true">cheval-orage-boussole-vert-42</button>
+          <button class="quiz-opt" data-correct="false">Azerty123</button>
+          <button class="quiz-opt" data-correct="false">Qwerty2024$</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="FIDO2/WebAuthn est lié au domaine : un site de phishing ne peut pas réutiliser la clé.">
+          <p class="quiz-q">2. Quelle méthode de MFA résiste le mieux au phishing ?</p>
+          <button class="quiz-opt" data-correct="false">Code par SMS</button>
+          <button class="quiz-opt" data-correct="false">Code TOTP</button>
+          <button class="quiz-opt" data-correct="true">Clé FIDO2 / WebAuthn</button>
+          <button class="quiz-opt" data-correct="false">Question secrète</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="La règle 3-2-1 impose une copie hors site ou hors ligne, à l'abri du chiffrement malveillant.">
+          <p class="quiz-q">3. Dans la règle 3-2-1, que signifie le « 1 » ?</p>
+          <button class="quiz-opt" data-correct="false">Une seule sauvegarde par jour</button>
+          <button class="quiz-opt" data-correct="true">Une copie hors site / hors ligne</button>
+          <button class="quiz-opt" data-correct="false">Un seul administrateur</button>
+          <button class="quiz-opt" data-correct="false">Un mot de passe unique</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le domaine se lit avant le premier slash : ici le vrai domaine est evil.tld.">
+          <p class="quiz-q">4. Le lien <code>https://banque.fr.securite.evil.tld/login</code> appartient à…</p>
+          <button class="quiz-opt" data-correct="false">banque.fr</button>
+          <button class="quiz-opt" data-correct="false">securite.evil.tld</button>
+          <button class="quiz-opt" data-correct="true">evil.tld</button>
+          <button class="quiz-opt" data-correct="false">login.banque.fr</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Longueur &gt; complexité ; un mot de passe unique par service.</li>
+            <li>Gestionnaire + MFA (idéalement FIDO2) = base solide.</li>
+            <li>Sauvegardes 3-2-1, dont une hors ligne, et <strong>testées</strong>.</li>
+            <li>Le phishing se reconnaît au domaine réel et à la demande d'action, pas à la qualité graphique.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 01.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

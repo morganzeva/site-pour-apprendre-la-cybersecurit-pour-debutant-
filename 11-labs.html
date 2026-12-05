@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11 — Labs guidés et parcours d'entraînement | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="11">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 11 · Pratique</p>
+      <h1>Labs guidés et parcours d'entraînement</h1>
+      <p class="lead">
+        La théorie sans pratique ne s'ancre pas. Voici comment monter ton environnement,
+        quelles plateformes utiliser, et un plan de 12 semaines pour progresser
+        régulièrement sans t'éparpiller.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Pratique</span>
+        <span class="chip">⏱ 30 min</span>
+        <span class="chip">Tous niveaux</span>
+        <span class="chip">Plan 12 semaines</span>
+      </div>
+
+      <h2>1. Monter ton lab en 30 minutes</h2>
+      <ol>
+        <li>Installe <strong>VirtualBox</strong> ou <strong>VMware Workstation Player</strong>.</li>
+        <li>Crée une VM <strong>Kali Linux</strong> (4 Go RAM, 2 vCPU).</li>
+        <li>Crée une VM cible : <strong>Metasploitable 2</strong>, <strong>DVWA</strong> ou une VM Ubuntu vierge.</li>
+        <li>Configure les deux sur un réseau <strong>Host-only</strong> (pas de pont vers Internet pour la cible).</li>
+        <li>Prends un <strong>snapshot</strong> « propre » de chaque VM.</li>
+      </ol>
+      <pre><code># Variante conteneurs (plus légère)
+docker run -d -p 8080:80 vulnerables/web-dvwa
+docker run -d -p 3000:3000 bkimminich/juice-shop
+
+# Vérifier l'isolement : depuis Kali
+nmap -sn 192.168.56.0/24</code></pre>
+      <div class="callout danger">
+        <span class="ico">🔌</span>
+        <div>
+          <span class="title">Isolement obligatoire</span>
+          <p>Une VM vulnérable en mode « pont » est accessible depuis ton réseau local, voire depuis Internet si ta box redirige des ports. Vérifie deux fois : réseau Host-only, snapshots, pas de partage de dossier inutile.</p>
+        </div>
+      </div>
+
+      <h2>2. Les plateformes, par usage</h2>
+      <table>
+        <thead><tr><th>Plateforme</th><th>Idéal pour</th><th>Gratuit ?</th></tr></thead>
+        <tbody>
+          <tr><td>TryHackMe</td><td>Parcours guidés, débutant → intermédiaire</td><td>Oui, partiellement</td></tr>
+          <tr><td>Hack The Box</td><td>Machines, Starting Point, Academy</td><td>Partiellement</td></tr>
+          <tr><td>PortSwigger Academy</td><td>Web, labs très pédagogiques</td><td>Oui, intégral</td></tr>
+          <tr><td>OverTheWire</td><td>Linux, shell, wargames</td><td>Oui</td></tr>
+          <tr><td>picoCTF</td><td>CTF débutant, crypto, forensics</td><td>Oui</td></tr>
+          <tr><td>Root-Me</td><td>Challenges variés, classement</td><td>Oui</td></tr>
+          <tr><td>CyberDefenders</td><td>Blue team, forensics</td><td>Oui, partiellement</td></tr>
+          <tr><td>LetsDefend</td><td>Simulation SOC, triage d'alertes</td><td>Partiellement</td></tr>
+          <tr><td>Blue Team Labs Online</td><td>Détection, investigation</td><td>Partiellement</td></tr>
+          <tr><td>CryptoHack</td><td>Cryptographie appliquée</td><td>Oui</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. Plan de 12 semaines</h2>
+      <p>À raison de 6 à 8 heures par semaine. Adapte le rythme, mais garde la régularité.</p>
+      <table>
+        <thead><tr><th>Semaine</th><th>Objectif</th><th>Livrable</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Modules 00–01, Pre Security (THM)</td><td>Fiche « menaces & métiers »</td></tr>
+          <tr><td>2</td><td>Module 02, Wireshark 101</td><td>Analyse d'un pcap</td></tr>
+          <tr><td>3</td><td>Module 03, Bandit 0–15</td><td>Checklist de durcissement</td></tr>
+          <tr><td>4</td><td>Module 04, CryptoHack intro</td><td>Chiffrement + signature d'un fichier</td></tr>
+          <tr><td>5–6</td><td>Module 05, PortSwigger Apprentice</td><td>10 labs web résolus</td></tr>
+          <tr><td>7</td><td>Module 06, scan OpenVAS</td><td>Note de priorisation</td></tr>
+          <tr><td>8</td><td>Module 07, Suricata + ufw</td><td>Rapport de triage d'alertes</td></tr>
+          <tr><td>9–10</td><td>Module 08, THM Jr Pentester</td><td>Rapport de pentest d'une machine</td></tr>
+          <tr><td>11</td><td>Module 09, CyberDefenders</td><td>Timeline d'incident</td></tr>
+          <tr><td>12</td><td>Module 10 + révision</td><td>Scan Trivy + synthèse du parcours</td></tr>
+        </tbody>
+      </table>
+
+      <h2>4. La méthode de travail qui fait la différence</h2>
+      <ol>
+        <li><strong>Un objectif par session</strong> — « comprendre le CSRF », pas « faire de la sécu ».</li>
+        <li><strong>Prends des notes structurées</strong> : contexte, commandes, résultat, ce que tu as compris, ce qui reste flou.</li>
+        <li><strong>Refais sans le writeup</strong> — un lab réussi avec la solution sous les yeux ne prouve rien.</li>
+        <li><strong>Documente comme un pro</strong> — même pour un lab : cible, méthode, preuve, recommandation.</li>
+        <li><strong>Reviens sur les échecs</strong> — les blocages sont le vrai programme.</li>
+      </ol>
+      <div class="callout note">
+        <span class="ico">🗂️</span>
+        <div>
+          <span class="title">Gabarit de note</span>
+          <pre><code># Lab : [nom] — [plateforme] — [date]
+## Objectif
+## Environnement (IP, OS, outils)
+## Étapes
+1. ...
+## Résultat / preuve
+## Ce que j'ai appris
+## À revoir</code></pre>
+        </div>
+      </div>
+
+      <h2>5. Les erreurs de débutant à éviter</h2>
+      <ul>
+        <li><strong>Collectionner les cours</strong> sans jamais pratiquer.</li>
+        <li><strong>Sauter les fondamentaux</strong> (réseau, Linux) pour foncer sur les outils.</li>
+        <li><strong>Copier-coller des exploits</strong> sans comprendre ce qu'ils font.</li>
+        <li><strong>Négliger l'écrit</strong> : le rapport est la compétence la plus valorisée.</li>
+        <li><strong>Rester seul</strong> : rejoins une communauté, partage, explique.</li>
+      </ul>
+
+      <h2>6. Checklist de fin de parcours</h2>
+      <ul>
+        <li>Je sais expliquer la triade CIA et la différence menace / vulnérabilité / risque.</li>
+        <li>Je lis une capture Wireshark et j'identifie un service exposé avec nmap.</li>
+        <li>Je durcis une VM Linux (SSH, permissions, mises à jour).</li>
+        <li>J'explique AES-GCM, Argon2id et le rôle d'un certificat TLS.</li>
+        <li>Je reconnais et corrige SQLi, XSS, CSRF et IDOR.</li>
+        <li>Je priorise des CVE avec CVSS, EPSS et KEV.</li>
+        <li>Je rédige un rapport de test ou d'incident structuré.</li>
+        <li>Je sais où m'entraîner légalement et comment progresser.</li>
+      </ul>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="Un lab réussi avec la solution sous les yeux ne prouve pas la maîtrise : il faut refaire sans writeup.">
+          <p class="quiz-q">1. Tu viens de terminer un lab avec un writeup. Que fais-tu ensuite ?</p>
+          <button class="quiz-opt" data-correct="false">Tu passes au suivant immédiatement</button>
+          <button class="quiz-opt" data-correct="true">Tu le refais sans la solution et tu notes ce qui bloque</button>
+          <button class="quiz-opt" data-correct="false">Tu supprimes tes notes</button>
+          <button class="quiz-opt" data-correct="false">Tu mémorises la solution par cœur</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Le réseau Host-only isole les VM du réseau réel : indispensable pour un lab vulnérable.">
+          <p class="quiz-q">2. Quel réseau pour un lab avec une VM vulnérable ?</p>
+          <button class="quiz-opt" data-correct="false">Pont (bridged)</button>
+          <button class="quiz-opt" data-correct="true">Host-only</button>
+          <button class="quiz-opt" data-correct="false">Internet public</button>
+          <button class="quiz-opt" data-correct="false">Le Wi-Fi de la fac</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="La régularité et la pratique active valent mieux que l'accumulation passive de cours.">
+          <p class="quiz-q">3. Quelle habitude fait le plus progresser ?</p>
+          <button class="quiz-opt" data-correct="false">Regarder des vidéos en accéléré</button>
+          <button class="quiz-opt" data-correct="true">Pratiquer régulièrement et documenter</button>
+          <button class="quiz-opt" data-correct="false">Acheter tous les cours</button>
+          <button class="quiz-opt" data-correct="false">Mémoriser des commandes sans contexte</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Lab isolé + snapshots = liberté de casser sans risque.</li>
+            <li>Un parcours guidé (THM, PortSwigger) vaut mieux que 20 tutoriels dispersés.</li>
+            <li>Refaire sans writeup et documenter : c'est là que l'on apprend.</li>
+            <li>La régularité bat l'intensité ponctuelle.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 11.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Tous les labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

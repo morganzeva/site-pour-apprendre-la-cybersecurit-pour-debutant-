@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 10 — Sécurité du cloud et des conteneurs | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="10">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 10 · Défense</p>
+      <h1>Sécurité du cloud et des conteneurs</h1>
+      <p class="lead">
+        Le cloud déplace le périmètre : plus de salle serveur, mais des identités,
+        des API et des configurations. Une seule règle IAM trop large ou un bucket
+        public peut exposer des données à l'Internet entier.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Défense</span>
+        <span class="chip">⏱ 50 min</span>
+        <span class="chip">Niveau intermédiaire</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Modèles de service et responsabilité partagée</h2>
+      <table>
+        <thead><tr><th>Modèle</th><th>Le fournisseur gère</th><th>Tu gères</th></tr></thead>
+        <tbody>
+          <tr><td><strong>IaaS</strong> (VM)</td><td>Matériel, réseau physique, hyperviseur</td><td>OS, patchs, applications, configuration</td></tr>
+          <tr><td><strong>PaaS</strong> (runtime managé)</td><td>OS, runtime, mise à l'échelle</td><td>Code, données, identités, configuration</td></tr>
+          <tr><td><strong>SaaS</strong> (application)</td><td>Tout l'infrastructure et l'application</td><td>Comptes, droits, données, intégrations</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn">
+        <span class="ico">☁️</span>
+        <div>
+          <span class="title">La confusion classique</span>
+          <p>« C'est dans le cloud, donc c'est sécurisé » est faux. Le fournisseur sécurise <em>l'infrastructure</em> ; toi, tu sécurises <em>ta configuration</em>. La majorité des incidents cloud sont des erreurs de configuration client.</p>
+        </div>
+      </div>
+
+      <h2>2. IAM : le nouveau périmètre</h2>
+      <ul>
+        <li><strong>Moindre privilège</strong> — une politique qui autorise <code>*:*</code> est un compte admin déguisé.</li>
+        <li><strong>Rôles plutôt que clés</strong> — préférer les rôles temporaires (STS, instance profiles) aux clés statiques.</li>
+        <li><strong>MFA</strong> obligatoire sur les comptes à privilèges, y compris le compte racine.</li>
+        <li><strong>Rotation et révocation</strong> — clés datées, suppression des accès inutilisés.</li>
+        <li><strong>Journalisation</strong> — CloudTrail (AWS), Activity Log (Azure), Audit Logs (GCP).</li>
+      </ul>
+      <pre><code># AWS : identifier les clés anciennes et les politiques trop larges
+aws iam list-access-keys
+aws iam list-users
+aws iam list-attached-user-policies --user-name alice
+
+# Exemple de politique trop permissive (à éviter)
+{ "Effect": "Allow", "Action": "*", "Resource": "*" }</code></pre>
+
+      <h2>3. Les erreurs de configuration fréquentes</h2>
+      <table>
+        <thead><tr><th>Erreur</th><th>Conséquence</th></tr></thead>
+        <tbody>
+          <tr><td>Bucket / blob public</td><td>Fuite de données, indexation par les moteurs de recherche.</td></tr>
+          <tr><td>Security group <code>0.0.0.0/0</code> sur SSH/RDP/base</td><td>Exposition mondiale au brute force.</td></tr>
+          <tr><td>Métadonnées accessibles (IMDSv1)</td><td>Vol d'identifiants via SSRF.</td></tr>
+          <tr><td>Chiffrement non activé</td><td>Données lisibles en cas d'accès au stockage.</td></tr>
+          <tr><td>Journaux désactivés</td><td>Aucune investigation possible.</td></tr>
+          <tr><td>Compte racine utilisé au quotidien</td><td>Compromission totale.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>IMDSv2</strong> (AWS) exige un token de session pour lire les métadonnées : active-le et bloque l'accès à <code>169.254.169.254</code> depuis les applications qui n'en ont pas besoin.</p>
+
+      <h2>4. Gestion des secrets</h2>
+      <ul>
+        <li>Ne jamais committer de secret (clé API, mot de passe, token) dans Git.</li>
+        <li>Utiliser un coffre : AWS Secrets Manager, Azure Key Vault, HashiCorp Vault, SOPS.</li>
+        <li>Scanner les dépôts : <code>gitleaks</code>, <code>trufflehog</code>.</li>
+        <li>Injecter les secrets à l'exécution (variables d'environnement, fichiers montés), pas dans l'image.</li>
+      </ul>
+      <pre><code># Détecter des secrets dans l'historique Git
+gitleaks detect --source . --verbose
+
+# Pré-commit hook pour bloquer avant commit
+gitleaks protect --staged</code></pre>
+
+      <h2>5. Conteneurs : ce qu'il faut comprendre</h2>
+      <p>Un conteneur n'est pas une VM : c'est un processus isolé par des mécanismes du noyau Linux.</p>
+      <ul>
+        <li><strong>Namespaces</strong> — isolation de la vue (PID, réseau, montage, utilisateurs).</li>
+        <li><strong>Cgroups</strong> — limitation des ressources (CPU, mémoire).</li>
+        <li><strong>Capabilities</strong> — découpage des privilèges root (ex. <code>CAP_NET_ADMIN</code>).</li>
+        <li><strong>Seccomp / AppArmor</strong> — filtrage des appels système.</li>
+      </ul>
+      <div class="callout danger">
+        <span class="ico">🐳</span>
+        <div>
+          <span class="title">Les pièges Docker</span>
+          <p><code>--privileged</code> donne quasiment les droits de l'hôte. Monter <code>/var/run/docker.sock</code> dans un conteneur revient à donner root sur la machine. Un conteneur qui tourne en root et monte le système de fichiers hôte est une évasion assurée.</p>
+        </div>
+      </div>
+      <h3>Bonnes pratiques Docker</h3>
+      <ul>
+        <li>Image de base minimale et à jour (<code>distroless</code>, <code>alpine</code>).</li>
+        <li>Utilisateur non-root : <code>USER app</code> dans le Dockerfile.</li>
+        <li>Ne pas embarquer de secrets dans l'image.</li>
+        <li>Limiter les capabilities : <code>--cap-drop=ALL --cap-add=NET_BIND_SERVICE</code>.</li>
+        <li>Système de fichiers en lecture seule quand possible : <code>--read-only</code>.</li>
+        <li>Scanner les images avant déploiement.</li>
+      </ul>
+      <pre><code># Dockerfile durci (extrait)
+FROM node:20-alpine
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --chown=app:app . .
+USER app
+EXPOSE 3000
+CMD ["node", "server.js"]</code></pre>
+
+      <h2>6. Scanner les images</h2>
+      <pre><code>trivy image monapp:latest
+trivy image --severity HIGH,CRITICAL monapp:latest
+trivy fs .
+trivy config .            # erreurs de configuration IaC
+
+grype monapp:latest
+docker scout cves monapp:latest</code></pre>
+      <p>Une image contient l'application <em>et</em> ses dépendances système : une base non patchée suffit à introduire des dizaines de CVE.</p>
+
+      <h2>7. Kubernetes : les points sensibles</h2>
+      <table>
+        <thead><tr><th>Point</th><th>Risque</th><th>Mesure</th></tr></thead>
+        <tbody>
+          <tr><td>API server exposé</td><td>Prise de contrôle du cluster.</td><td>Réseau privé, auth forte, audit logs.</td></tr>
+          <tr><td>RBAC trop large</td><td>Escalade via <code>cluster-admin</code>.</td><td>Rôles minimaux, revue régulière.</td></tr>
+          <tr><td>Secrets Kubernetes</td><td>Base64 ≠ chiffrement.</td><td>Chiffrement etcd, coffre externe.</td></tr>
+          <tr><td>Pods privilégiés</td><td>Évasion vers le nœud.</td><td>Pod Security Standards, <code>runAsNonRoot</code>.</td></tr>
+          <tr><td>Pas de NetworkPolicy</td><td>Mouvement latéral libre.</td><td>Politiques deny-by-default.</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Exemple de NetworkPolicy : n'autoriser que le front vers l'API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-allow-front
+spec:
+  podSelector:
+    matchLabels: { app: api }
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: front }
+      ports:
+        - port: 8080</code></pre>
+
+      <h2>8. Supervision cloud</h2>
+      <ul>
+        <li><strong>CSPM</strong> — détecte les mauvaises configurations (Prowler, ScoutSuite, Security Hub).</li>
+        <li><strong>CWPP</strong> — protection des charges de travail (Falco, EDR cloud).</li>
+        <li><strong>CIEM</strong> — analyse des droits effectifs.</li>
+        <li><strong>Alertes</strong> — nouvelle clé créée, bucket rendu public, rôle admin attribué.</li>
+      </ul>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 2 heures</span>
+          <ol>
+            <li>Lance <code>trivy image vulnerables/web-dvwa</code> et compare avec une image alpine à jour.</li>
+            <li>Écris un Dockerfile non-root, limite les capabilities, teste <code>--read-only</code>.</li>
+            <li>Déploie un cluster local avec <strong>kind</strong> ou <strong>minikube</strong>, applique une NetworkPolicy, vérifie le blocage.</li>
+            <li>Sur <strong>Prowler</strong> (compte cloud d'essai), lance un scan et lis 5 constats.</li>
+            <li>Sur TryHackMe, room <em>« Intro to Container Security »</em> ou <em>« Cloud Security »</em>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="En IaaS, le client gère l'OS, les patchs et la configuration ; le fournisseur gère l'infrastructure.">
+          <p class="quiz-q">1. En IaaS, qui patche le système d'exploitation de la VM ?</p>
+          <button class="quiz-opt" data-correct="false">Le fournisseur cloud</button>
+          <button class="quiz-opt" data-correct="true">Le client</button>
+          <button class="quiz-opt" data-correct="false">Personne</button>
+          <button class="quiz-opt" data-correct="false">L'éditeur de l'application</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Un bucket public expose les objets à quiconque connaît l'URL ; c'est une cause majeure de fuites.">
+          <p class="quiz-q">2. Quel est le risque d'un bucket de stockage public ?</p>
+          <button class="quiz-opt" data-correct="false">Une baisse de performance</button>
+          <button class="quiz-opt" data-correct="true">Une fuite de données accessible à tous</button>
+          <button class="quiz-opt" data-correct="false">Un surcoût de chiffrement</button>
+          <button class="quiz-opt" data-correct="false">Aucun, c'est normal</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Monter le socket Docker dans un conteneur permet de piloter le démon et donc d'obtenir les droits de l'hôte.">
+          <p class="quiz-q">3. Pourquoi monter /var/run/docker.sock est-il dangereux ?</p>
+          <button class="quiz-opt" data-correct="false">Cela ralentit Docker</button>
+          <button class="quiz-opt" data-correct="true">Cela permet de contrôler l'hôte via le démon Docker</button>
+          <button class="quiz-opt" data-correct="false">Cela supprime les images</button>
+          <button class="quiz-opt" data-correct="false">Cela chiffre les volumes</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Les secrets Kubernetes sont encodés en base64, pas chiffrés par défaut : il faut chiffrer etcd ou utiliser un coffre.">
+          <p class="quiz-q">4. Un Secret Kubernetes est…</p>
+          <button class="quiz-opt" data-correct="false">Chiffré de bout en bout par défaut</button>
+          <button class="quiz-opt" data-correct="true">Encodé en base64, donc lisible sans protection supplémentaire</button>
+          <button class="quiz-opt" data-correct="false">Stocké hors du cluster</button>
+          <button class="quiz-opt" data-correct="false">Invisible des pods</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Responsabilité partagée : la configuration reste ta responsabilité.</li>
+            <li>IAM : moindre privilège, rôles temporaires, MFA, journalisation.</li>
+            <li>Conteneur ≠ sandbox absolue : non-root, capabilities limitées, pas de socket.</li>
+            <li>Scanner images et IaC en continu (Trivy, Prowler).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 10.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

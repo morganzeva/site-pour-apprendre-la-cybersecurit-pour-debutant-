@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 04 — Cryptographie appliquée | CyberCours</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="../" data-module="04">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress"><span id="top-progress-label">0%</span><div class="track"><div class="fill" id="top-progress-fill"></div></div></div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <article class="prose">
+      <p class="eyebrow">Module 04 · Technique</p>
+      <h1>Cryptographie appliquée</h1>
+      <p class="lead">
+        Tu n'as pas besoin d'implémenter AES pour sécuriser un système — mais tu dois
+        savoir quel outil choisir, quels paramètres sont sûrs, et quelles erreurs
+        classiques transforment un chiffrement en passoire.
+      </p>
+      <div class="meta">
+        <span class="chip tag">Technique</span>
+        <span class="chip">⏱ 55 min</span>
+        <span class="chip">Niveau intermédiaire</span>
+        <span class="chip">Lab inclus</span>
+      </div>
+
+      <h2>1. Les quatre objectifs</h2>
+      <table>
+        <thead><tr><th>Objectif</th><th>Outil</th></tr></thead>
+        <tbody>
+          <tr><td>Confidentialité</td><td>Chiffrement symétrique ou asymétrique</td></tr>
+          <tr><td>Intégrité</td><td>Hachage, HMAC, AEAD</td></tr>
+          <tr><td>Authentification</td><td>Signatures, certificats, MAC</td></tr>
+          <tr><td>Non-répudiation</td><td>Signature numérique avec clé privée</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Chiffrement symétrique</h2>
+      <p>Une <strong>même clé</strong> chiffre et déchiffre. Rapide, adapté aux gros volumes. La référence est <strong>AES</strong> (128, 192 ou 256 bits).</p>
+      <table>
+        <thead><tr><th>Mode</th><th>Propriété</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GCM</strong></td><td>Chiffrement + intégrité (AEAD)</td><td class="badge ok">Recommandé</td></tr>
+          <tr><td>CBC</td><td>Chiffrement par blocs, sans intégrité native</td><td>Legacy, sensible au padding oracle</td></tr>
+          <tr><td>CTR</td><td>Flux, rapide</td><td>Ne jamais réutiliser le nonce</td></tr>
+          <tr><td>ECB</td><td>Chaque bloc indépendant</td><td class="badge danger">À bannir</td></tr>
+        </tbody>
+      </table>
+      <div class="callout danger">
+        <span class="ico">🐧</span>
+        <div>
+          <span class="title">Le « penguin ECB »</span>
+          <p>En mode ECB, deux blocs identiques en clair produisent deux blocs identiques en chiffré. Chiffrer une image bitmap en ECB laisse apparaître ses contours. ECB ne cache pas la structure des données : ne l'utilise jamais.</p>
+        </div>
+      </div>
+      <p>Règles d'or :</p>
+      <ul>
+        <li>Un <strong>IV / nonce aléatoire unique</strong> par message (jamais réutilisé avec la même clé).</li>
+        <li>Préférer un mode <strong>authentifié</strong> (GCM, ChaCha20-Poly1305) : il détecte aussi les modifications.</li>
+        <li>Ne jamais coder une clé en dur dans le code source ou un dépôt Git.</li>
+      </ul>
+
+      <h2>3. Chiffrement asymétrique</h2>
+      <p>Deux clés liées mathématiquement : une <strong>publique</strong> (chiffrer / vérifier) et une <strong>privée</strong> (déchiffrer / signer). Plus lent que le symétrique — on l'utilise pour échanger une clé de session ou signer.</p>
+      <table>
+        <thead><tr><th>Algorithme</th><th>Tailles usuelles</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>RSA</td><td>2048–4096 bits</td><td>Solide mais lourd ; 2048 minimum aujourd'hui.</td></tr>
+          <tr><td>ECDSA / Ed25519</td><td>256 bits</td><td>Clés courtes, signatures rapides.</td></tr>
+          <tr><td>X25519 (ECDH)</td><td>256 bits</td><td>Échange de clés, forward secrecy.</td></tr>
+          <tr><td>Diffie-Hellman</td><td>≥ 2048 bits</td><td>Échange de clés, pas de chiffrement direct.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>4. Hachage : intégrité, pas confidentialité</h2>
+      <p>Une fonction de hachage produit une empreinte de taille fixe, à sens unique. <strong>SHA-256</strong> et <strong>SHA-3</strong> sont les standards. MD5 et SHA-1 sont cassés (collisions) et ne doivent plus servir à la sécurité.</p>
+      <pre><code>echo -n "bonjour" | sha256sum
+# 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824</code></pre>
+      <h3>Hachage de mots de passe</h3>
+      <p>Un hash rapide (SHA-256) est <em>mauvais</em> pour stocker des mots de passe : un GPU teste des milliards de candidats par seconde. Il faut une fonction <strong>lente et paramétrable</strong> :</p>
+      <table>
+        <thead><tr><th>Fonction</th><th>Statut</th><th>Paramètres</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Argon2id</strong></td><td class="badge ok">Recommandé</td><td>Mémoire, itérations, parallélisme</td></tr>
+          <tr><td>bcrypt</td><td class="badge ok">Bon</td><td>Coût ≥ 12</td></tr>
+          <tr><td>scrypt</td><td class="badge ok">Bon</td><td>Mémoire + CPU</td></tr>
+          <tr><td>PBKDF2</td><td class="badge warn">Acceptable</td><td>≥ 600 000 itérations (SHA-256)</td></tr>
+          <tr><td>SHA-256 nu</td><td class="badge danger">Non</td><td>Trop rapide</td></tr>
+        </tbody>
+      </table>
+      <p>Chaque mot de passe doit avoir un <strong>sel</strong> aléatoire unique (stocké à côté du hash) pour empêcher les tables précalculées (rainbow tables). Un <em>pepper</em> (secret global) peut s'ajouter en défense supplémentaire.</p>
+
+      <h2>5. HMAC et signatures</h2>
+      <ul>
+        <li><strong>HMAC</strong> — hash + clé secrète partagée. Vérifie l'intégrité et l'authenticité entre deux parties qui partagent la clé (API, JWT HS256).</li>
+        <li><strong>Signature numérique</strong> — hachage du message chiffré avec la clé privée. Vérifiable par tous avec la clé publique. Assure intégrité + authentification + non-répudiation (JWT RS256/ES256, logiciels signés).</li>
+      </ul>
+      <div class="callout warn">
+        <span class="ico">🧩</span>
+        <div>
+          <span class="title">Confusion classique : chiffrer ≠ signer</span>
+          <p>Chiffrer avec sa clé privée ne signe pas au sens moderne (et c'est une mauvaise pratique). On signe un <em>hash</em> avec un schéma dédié (RSA-PSS, ECDSA, Ed25519).</p>
+        </div>
+      </div>
+
+      <h2>6. TLS 1.3 et PKI</h2>
+      <p>TLS combine le meilleur des deux mondes :</p>
+      <ol>
+        <li>Échange de clés éphémère (X25519) → une clé de session symétrique.</li>
+        <li>Chiffrement symétrique authentifié (AES-GCM ou ChaCha20-Poly1305).</li>
+        <li>Authentification du serveur par <strong>certificat X.509</strong> signé par une autorité de certification (CA).</li>
+      </ol>
+      <p>La <strong>chaîne de confiance</strong> : le certificat du site est signé par une CA intermédiaire, elle-même signée par une CA racine présente dans ton magasin de confiance. Si un maillon manque ou est invalide, le navigateur alerte.</p>
+      <pre><code># Inspecter un certificat
+openssl s_client -connect exemple.fr:443 -servername exemple.fr &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -fingerprint -sha256
+
+# Vérifier une chaîne
+openssl verify -CAfile ca.pem cert.pem</code></pre>
+      <p><strong>Let's Encrypt</strong> a démocratisé les certificats gratuits et l'automatisation (ACME). Le certificat prouve le contrôle du domaine, pas l'identité morale de l'entreprise (sauf certificats EV, de moins en moins utilisés).</p>
+
+      <h2>7. Les erreurs qui cassent tout</h2>
+      <table>
+        <thead><tr><th>Erreur</th><th>Conséquence</th></tr></thead>
+        <tbody>
+          <tr><td>Réutiliser un nonce/IV</td><td>Fuite d'information, parfois récupération du clair.</td></tr>
+          <tr><td>Mode ECB</td><td>Structure des données visible.</td></tr>
+          <tr><td>MD5 / SHA-1</td><td>Collisions exploitables.</td></tr>
+          <tr><td>Clé en dur dans le code</td><td>Fuite via Git, binaire, logs.</td></tr>
+          <tr><td><code>Math.random()</code> pour un token</td><td>Prévisible ; utiliser un CSPRNG (<code>secrets</code>, <code>crypto.randomBytes</code>).</td></tr>
+          <tr><td>Comparaison non constante</td><td>Timing attack sur les tokens.</td></tr>
+          <tr><td>Chiffrer sans authentifier</td><td>Modification indétectable (bit flipping).</td></tr>
+        </tbody>
+      </table>
+      <div class="callout note">
+        <span class="ico">🧠</span>
+        <div>
+          <span class="title">Règle du cryptographe</span>
+          <p><em>« Don't roll your own crypto. »</em> Utilise des bibliothèques éprouvées (libsodium, OpenSSL, WebCrypto, les primitives du framework) et les constructions de haut niveau (AEAD, Argon2id, TLS).</p>
+        </div>
+      </div>
+
+      <div class="callout lab">
+        <span class="ico">🧪</span>
+        <div>
+          <span class="title">Lab — 1 h 30</span>
+          <ol>
+            <li>Chiffre puis déchiffre un fichier avec <code>openssl enc -aes-256-gcm</code> (ou utilise <code>age</code>/<code>gpg</code>).</li>
+            <li>Génère une paire de clés Ed25519, signe un fichier, vérifie la signature.</li>
+            <li>Inspecte le certificat de ton site préféré : émetteur, dates, algorithme, SAN.</li>
+            <li>Sur <strong>CryptoHack</strong> (gratuit), fais les challenges d'introduction (« XOR », « Base64 »).</li>
+            <li>Sur TryHackMe, room <em>« Hashing — Crypto 101 »</em>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <section class="quiz-section">
+        <h2>Quiz de validation</h2>
+
+        <div class="quiz" data-explain="GCM est un mode authentifié (AEAD) : il chiffre et garantit l'intégrité.">
+          <p class="quiz-q">1. Quel mode AES faut-il préférer ?</p>
+          <button class="quiz-opt" data-correct="false">ECB</button>
+          <button class="quiz-opt" data-correct="false">CBC sans MAC</button>
+          <button class="quiz-opt" data-correct="true">GCM</button>
+          <button class="quiz-opt" data-correct="false">Aucun, AES est obsolète</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Argon2id est lent et coûteux en mémoire : c'est ce qu'on veut pour résister au brute force GPU.">
+          <p class="quiz-q">2. Quelle fonction pour stocker des mots de passe ?</p>
+          <button class="quiz-opt" data-correct="false">SHA-256</button>
+          <button class="quiz-opt" data-correct="false">MD5 salé</button>
+          <button class="quiz-opt" data-correct="true">Argon2id</button>
+          <button class="quiz-opt" data-correct="false">AES-256</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Une signature utilise la clé privée pour signer et la clé publique pour vérifier.">
+          <p class="quiz-q">3. Avec quelle clé signe-t-on un message ?</p>
+          <button class="quiz-opt" data-correct="false">La clé publique du destinataire</button>
+          <button class="quiz-opt" data-correct="true">Sa propre clé privée</button>
+          <button class="quiz-opt" data-correct="false">La clé publique de l'émetteur</button>
+          <button class="quiz-opt" data-correct="false">Une clé symétrique partagée</button>
+          <p class="quiz-feedback"></p>
+        </div>
+
+        <div class="quiz" data-explain="Réutiliser un nonce avec la même clé casse la confidentialité, notamment en CTR/GCM.">
+          <p class="quiz-q">4. Que se passe-t-il si on réutilise un nonce avec la même clé ?</p>
+          <button class="quiz-opt" data-correct="false">Rien, c'est une optimisation</button>
+          <button class="quiz-opt" data-correct="true">La sécurité du chiffrement est compromise</button>
+          <button class="quiz-opt" data-correct="false">Le message devient plus long</button>
+          <button class="quiz-opt" data-correct="false">La clé change automatiquement</button>
+          <p class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="ico">📌</span>
+        <div>
+          <span class="title">À retenir</span>
+          <ul>
+            <li>Symétrique pour les données, asymétrique pour l'échange de clés et les signatures.</li>
+            <li>Hachage ≠ chiffrement ; pour les mots de passe : Argon2id/bcrypt + sel.</li>
+            <li>TLS 1.3 = échange éphémère + AEAD + certificat.</li>
+            <li>Ne jamais improviser un schéma cryptographique.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="complete-bar">
+        <p>Module terminé ? Enregistre ta progression.</p>
+        <button class="btn primary" id="mark-done">Marquer ce module comme terminé</button>
+      </div>
+
+      <nav class="pager" id="pager"></nav>
+
+      <footer class="site-footer">
+        <span>CyberCours — module 04.</span>
+        <span><a href="../index.html">Accueil</a> · <a href="../labs.html">Labs</a></span>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

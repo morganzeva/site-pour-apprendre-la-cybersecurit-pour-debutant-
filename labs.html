@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tous les labs — CyberCours</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body data-root="./" data-module="labs">
+<div id="scroll-fill"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">☰</button>
+  <a class="brand" href="index.html"><span class="logo">🛡</span> CyberCours</a>
+  <span class="spacer"></span>
+  <div class="top-progress">
+    <span id="top-progress-label">0%</span>
+    <div class="track"><div class="fill" id="top-progress-fill"></div></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" aria-label="Changer de thème">☀</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebar-nav"></div></aside>
+
+  <main class="content">
+    <div class="prose">
+      <p class="eyebrow">Annexe · Pratique</p>
+      <h1>Tous les labs, au même endroit</h1>
+      <p class="lead">
+        Une liste consolidée des exercices du parcours, classés par difficulté.
+        Tous se déroulent sur des plateformes légales ou dans ton propre lab.
+      </p>
+
+      <div class="callout danger">
+        <span class="ico">🚫</span>
+        <div>
+          <span class="title">Périmètre</span>
+          <p>Ces liens pointent vers des environnements prévus pour l'entraînement. N'exécute jamais ces techniques contre un site ou un réseau réel sans contrat et autorisation écrite.</p>
+        </div>
+      </div>
+
+      <h2>Niveau 1 — Premiers pas</h2>
+      <table>
+        <thead><tr><th>Lab</th><th>Plateforme</th><th>Compétences</th></tr></thead>
+        <tbody>
+          <tr><td>Pre Security (parcours)</td><td>TryHackMe</td><td>Réseaux, web, Linux, Windows, bases</td></tr>
+          <tr><td>Introduction to Cybersecurity</td><td>Cisco NetAcad</td><td>Vocabulaire, menaces, métiers</td></tr>
+          <tr><td>Bandit 0 → 15</td><td>OverTheWire</td><td>Ligne de commande, SSH, permissions</td></tr>
+          <tr><td>Google Cybersecurity Certificate</td><td>Coursera</td><td>Fondamentaux, SIEM, réponse</td></tr>
+          <tr><td>Root-Me — App-Script / Web-client</td><td>Root-Me</td><td>Logique, HTML/JS, premiers défis</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Niveau 2 — Réseau, système, web</h2>
+      <table>
+        <thead><tr><th>Lab</th><th>Plateforme</th><th>Compétences</th></tr></thead>
+        <tbody>
+          <tr><td>Wireshark 101 + analyse de pcap</td><td>TryHackMe / malware-traffic-analysis.net</td><td>Capture, filtres, protocoles</td></tr>
+          <tr><td>Nmap (room « Nmap »)</td><td>TryHackMe</td><td>Découverte, scan de ports, -sV</td></tr>
+          <tr><td>Linux PrivEsc (bases)</td><td>TryHackMe</td><td>SUID, cron, sudo, permissions</td></tr>
+          <tr><td>PortSwigger Academy — Apprentice</td><td>PortSwigger</td><td>SQLi, XSS, CSRF, auth, IDOR</td></tr>
+          <tr><td>OWASP Juice Shop</td><td>Local (Docker)</td><td>OWASP Top 10 en continu</td></tr>
+          <tr><td>DVWA</td><td>Local (Docker)</td><td>Injection, XSS, upload, CSRF</td></tr>
+          <tr><td>Cybersecurity 101 (room)</td><td>TryHackMe</td><td>Panorama défensif</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Niveau 3 — Défense et analyse</h2>
+      <table>
+        <thead><tr><th>Lab</th><th>Plateforme</th><th>Compétences</th></tr></thead>
+        <tbody>
+          <tr><td>CyberDefenders (challenges bleus)</td><td>CyberDefenders</td><td>Forensics, réseau, mémoire</td></tr>
+          <tr><td>LetsDefend (SOC simulator)</td><td>LetsDefend</td><td>Triage d'alertes, SIEM</td></tr>
+          <tr><td>Volatility (mémoire)</td><td>Local / CyberDefenders</td><td>Analyse mémoire Windows</td></tr>
+          <tr><td>Autopsy (disque)</td><td>Local</td><td>Artefacts, timeline</td></tr>
+          <tr><td>Blue Team Labs Online</td><td>BTLO</td><td>Détection, investigation</td></tr>
+          <tr><td>Trivy + Docker</td><td>Local</td><td>Scan d'images, CVE</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Niveau 4 — Offensif encadré</h2>
+      <table>
+        <thead><tr><th>Lab</th><th>Plateforme</th><th>Compétences</th></tr></thead>
+        <tbody>
+          <tr><td>Jr Penetration Tester (parcours)</td><td>TryHackMe</td><td>Recon, exploitation, rapport</td></tr>
+          <tr><td>Starting Point (machines faciles)</td><td>Hack The Box</td><td>Énumération, privesc</td></tr>
+          <tr><td>PortSwigger — Practitioner</td><td>PortSwigger</td><td>Exploitation web avancée</td></tr>
+          <tr><td>picoCTF</td><td>CMU</td><td>Crypto, forensics, web, reversing</td></tr>
+          <tr><td>Root-Me — challenges</td><td>Root-Me</td><td>Large éventail, classement</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Monter ton lab local (30 min)</h2>
+      <p>Un lab local te permet de tout tester hors ligne, sans dépendre d'un site tiers.</p>
+      <ol>
+        <li>Installe <strong>VirtualBox</strong> (ou VMware Workstation Player).</li>
+        <li>Crée une VM <strong>Kali Linux</strong> (attaquant) avec 4 Go de RAM et un réseau <em>Host-only</em>.</li>
+        <li>Crée une VM <strong>Metasploitable 2</strong> ou <strong>DVWA</strong> (cible), sur le même réseau Host-only.</li>
+        <li>Vérifie l'isolement : la cible ne doit <em>pas</em> être accessible depuis Internet.</li>
+        <li>Prends un snapshot « propre » de chaque VM avant de commencer.</li>
+      </ol>
+      <pre><code># Alternative rapide : DVWA et Juice Shop en Docker
+docker run -d -p 8080:80 vulnerables/web-dvwa
+docker run -d -p 3000:3000 bkimminich/juice-shop
+# DVWA  → http://localhost:8080  (admin / password)
+# Juice → http://localhost:3000</code></pre>
+
+      <div class="callout tip">
+        <span class="ico">🧭</span>
+        <div>
+          <span class="title">Ordre conseillé</span>
+          <p>Pre Security → Bandit → PortSwigger Apprentice → TryHackMe Jr Penetration Tester → CyberDefenders. Compte 3 à 6 mois à raison de 5–8 h par semaine pour être à l'aise sur l'ensemble.</p>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <span>CyberCours — labs et plateformes légales uniquement.</span>
+        <span><a href="index.html">← Retour à l'accueil</a></span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
